@@ -3,280 +3,305 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TLV Sun & Shadow Explorer | סימולטור אור וצל תל אביב-יפו</title>
+    <title>TLV Sun & Shadow Explorer</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Heebo / Inter for crisp Hebrew architectural typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Three.js (3D Engine) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- OrbitControls for Three.js -->
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <!-- SunCalc (Accurate solar azimuth & altitude calculation) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
-    <!-- FontAwesome for crisp icons -->
+    <!-- Google Font: Heebo -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- SunCalc for astronomical solar position -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body, html {
+        body {
+            font-family: 'Heebo', sans-serif;
             margin: 0;
             padding: 0;
-            width: 100%;
-            height: 100%;
             overflow: hidden;
-            font-family: 'Heebo', sans-serif;
-            background-color: #eef1f4;
-            color: #1e293b;
+            background-color: #dce5ee;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
         }
         #canvas-container {
-            position: absolute;
+            position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             z-index: 1;
-            touch-action: none;
         }
-        /* Glassmorphism panels */
+        /* Glassmorphism panels with high legibility */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.78);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 10px 36px rgba(15, 23, 42, 0.09);
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 36px rgba(15, 23, 42, 0.14);
         }
         /* Custom architectural range slider */
-        input[type="range"].sun-slider {
+        .sun-slider {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 5px;
+            height: 6px;
             border-radius: 999px;
-            background: linear-gradient(to left, #cbd5e1 0%, #f59e0b 35%, #fbbf24 50%, #f59e0b 65%, #cbd5e1 100%);
+            background: linear-gradient(90deg, #1e293b 0%, #f59e0b 25%, #fbbf24 50%, #f97316 75%, #1e293b 100%);
             outline: none;
             cursor: pointer;
         }
-        input[type="range"].sun-slider::-webkit-slider-thumb {
+        .sun-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            background: radial-gradient(circle, #fde047 35%, #f59e0b 100%);
+            background: radial-gradient(circle, #fef08a 0%, #f59e0b 65%, #ea580c 100%);
             border: 3px solid #ffffff;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.6), 0 2px 6px rgba(0, 0, 0, 0.15);
-            cursor: grab;
-            transition: transform 0.15s ease;
-        }
-        input[type="range"].sun-slider::-webkit-slider-thumb:active {
-            cursor: grabbing;
-            transform: scale(1.15);
-        }
-        input[type="range"].sun-slider::-moz-range-thumb {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #fde047 35%, #f59e0b 100%);
-            border: 3px solid #ffffff;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.6), 0 2px 6px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
             cursor: grab;
         }
-        /* Toggle switch */
-        .switch-input:checked + .switch-track {
-            background-color: #2563eb;
-        }
-        .switch-input:checked + .switch-track .switch-thumb {
-            transform: translateX(-20px);
-        }
-        /* Subtle scrollbar for legend */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .sun-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a 0%, #f59e0b 65%, #ea580c 100%);
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
+            cursor: grab;
         }
     </style>
 </head>
-<body class="select-none">
+<body class="text-slate-800">
 
-    <!-- 3D WebGL Canvas Container -->
+    <!-- 3D Map Canvas Container -->
     <div id="canvas-container"></div>
 
-    <!-- Top Right Header / Title Card -->
-    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-20 pointer-events-none flex flex-col gap-1.5 max-w-[240px] sm:max-w-[300px]">
-        <div class="glass-panel rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5 pointer-events-auto">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 to-orange-400 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <i class="fa-solid fa-sun text-lg"></i>
-                </div>
-                <div class="leading-tight">
-                    <h1 class="text-sm sm:text-base font-bold text-slate-800 tracking-tight">TLV Sun & Shadow</h1>
-                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">הדמיית אור וצל • תל אביב-יפו</p>
-                </div>
+    <!-- Top Right Title & Search Card -->
+    <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-20 glass-panel rounded-3xl p-3.5 sm:p-4 w-[240px] sm:w-[270px]">
+        <div class="flex items-center justify-between gap-2">
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">TLV Sun & Shadow</h1>
+                <p class="text-[11px] font-medium text-slate-600">הדמיית אור וצל • תל אביב-יפו</p>
             </div>
-            <!-- Live Solar Readout -->
-            <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-600">
-                <span id="readout-elevation">גובה שמש: <b>--°</b></span>
-                <span id="readout-azimuth">אזימוט: <b>--°</b></span>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-500/30 shrink-0">
+                <i class="fa-solid fa-sun text-white text-lg"></i>
             </div>
-            <!-- GIS Live Status & Reload -->
-            <div class="mt-1.5 pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[10px]">
-                <span id="gis-status" class="flex items-center gap-1.5 text-slate-600 font-medium truncate">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                    מתחבר ל-GIS תל אביב...
-                </span>
-                <button id="btn-reload-gis" class="px-2 py-0.5 rounded-md bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-semibold transition-colors shrink-0" title="טען מחדש מהעירייה">
-                    רענן
-                </button>
-            </div>
-            <!-- Address Search Bar -->
-            <form id="search-form" class="mt-2 pt-2 border-t border-slate-200/70 flex items-center gap-1.5">
-                <div class="relative flex-1">
-                    <input type="text" id="search-input" placeholder="חפש כתובת בתל אביב..." class="w-full bg-white/80 border border-slate-200/90 rounded-full pr-3 pl-8 py-1.5 text-[11px] text-slate-800 placeholder-slate-400 outline-none focus:ring-2 focus:ring-amber-400 transition-all">
-                    <button type="submit" id="btn-search" class="absolute left-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-amber-400 hover:bg-amber-500 text-white flex items-center justify-center transition-colors shadow-sm" title="חפש">
-                        <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
-                    </button>
-                </div>
-            </form>
-            <div id="search-feedback" class="hidden text-[10px] mt-1 font-medium px-1 truncate"></div>
         </div>
+
+        <!-- Live Solar Readout -->
+        <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-700 font-medium">
+            <span id="readout-elevation">גובה שמש: <b>--°</b></span>
+            <span id="readout-azimuth">אזימוט: <b>--°</b></span>
+        </div>
+
+        <!-- Compact Refresh Action (detailed data count moved solely to Legend) -->
+        <div class="mt-1.5 pt-1.5 border-t border-slate-200/80 flex items-center justify-between gap-2 text-[10px]">
+            <span id="gis-status" class="flex items-center gap-1.5 text-slate-700 font-semibold truncate">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                מתחבר לנתוני תל אביב...
+            </span>
+            <button id="btn-reload-gis" class="px-2.5 py-0.5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold transition-colors shrink-0" title="טען מחדש">
+                רענן
+            </button>
+        </div>
+
+        <!-- Address Search Bar -->
+        <form id="search-form" class="mt-2 flex items-center gap-1 bg-white border border-slate-300 rounded-full px-2.5 py-1 focus-within:ring-2 focus-within:ring-amber-400">
+            <input type="text" id="search-input" placeholder="חפש כתובת בתל אביב..." class="w-full bg-transparent text-[11px] font-medium text-slate-800 placeholder-slate-400 outline-none">
+            <button type="submit" class="w-6 h-6 rounded-full bg-amber-400 hover:bg-amber-500 text-white flex items-center justify-center shrink-0 transition-colors" title="חפש">
+                <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+            </button>
+        </form>
+        <div id="search-feedback" class="hidden mt-1 text-[10px] font-medium text-rose-600 text-center"></div>
     </div>
 
-    <!-- Top Left Controls: 2D/3D Toggle, Shadow Toggle, North Reset -->
-    <div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20 flex flex-col gap-2.5">
-        <!-- 2D / 3D Switch -->
-        <div class="glass-panel rounded-full p-1 flex items-center gap-1 shadow-sm">
-            <button id="btn-2d" class="min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-white/70">
-                2D
-            </button>
-            <button id="btn-3d" class="min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-slate-800 shadow-sm">
-                3D
-            </button>
+    <!-- Top Left Controls Stack -->
+    <div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20 flex flex-col gap-2">
+        <!-- 2D / 3D Toggle -->
+        <div class="glass-panel rounded-full p-1 flex items-center gap-1">
+            <button id="btn-2d" class="min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">2D</button>
+            <button id="btn-3d" class="min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition-all">3D</button>
         </div>
 
-        <!-- Shadow Toggle Button -->
-        <button id="btn-shadow-toggle" class="glass-panel min-w-[44px] min-h-[42px] px-4 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition-all active:scale-95" title="הצג/הסתר צללים">
-            <svg id="shadow-cube-icon" class="w-5 h-5 transition-all duration-200" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Dynamic Cast Shadow (hidden when shadows are off) -->
-                <polygon id="cube-shadow-shape" points="10,19 19,14 26,17 17,22" fill="#334155" fill-opacity="0.45" class="transition-opacity duration-200"/>
-                <!-- Isometric Cube -->
-                <!-- Top Face -->
-                <polygon points="10,3 18,7.5 10,12 2,7.5" fill="#f8fafc" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
-                <!-- Left Face -->
-                <polygon points="2,7.5 10,12 10,19.5 2,15" fill="#e2e8f0" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
-                <!-- Right Face -->
-                <polygon id="cube-right-face" points="10,12 18,7.5 18,15 10,19.5" fill="#94a3b8" stroke="#334155" stroke-width="1.3" stroke-linejoin="round" class="transition-colors duration-200"/>
+        <!-- Shadow Toggle (Isometric Cube SVG) -->
+        <button id="btn-shadow" class="glass-panel min-w-[44px] min-h-[42px] px-3.5 rounded-full flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all active:scale-95" title="הפעל / כבה צל">
+            <svg id="shadow-icon-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Ground shadow (hidden when off) -->
+                <polygon id="cube-ground-shadow" points="12,18 22,15 16,21 6,21" fill="#475569" opacity="0.45"/>
+                <!-- Cube top -->
+                <polygon points="12,3 20,7.5 12,12 4,7.5" fill="#fef3c7" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- Cube left -->
+                <polygon points="4,7.5 12,12 12,20 4,15.5" fill="#fde68a" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- Cube right (shaded when on) -->
+                <polygon id="cube-right-face" points="20,7.5 12,12 12,20 20,15.5" fill="#64748b" stroke="#334155" stroke-width="1.2" stroke-linejoin="round"/>
             </svg>
             <span class="hidden sm:inline" id="shadow-label">צל פעיל</span>
         </button>
 
-        <!-- Reset Camera / North Button -->
-        <button id="btn-reset-view" class="glass-panel min-w-[44px] min-h-[42px] px-4 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 hover:bg-white transition-all active:scale-95" title="איפוס מבט וצפון">
-            <svg id="compass-arrow" class="w-4 h-4 transition-transform duration-100" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L16 12H8L12 2Z" fill="#ef4444"/>
-                <path d="M12 22L8 12H16L12 22Z" fill="#64748b"/>
+        <!-- Reset North / Camera -->
+        <button id="btn-north" class="glass-panel min-w-[44px] min-h-[42px] px-3.5 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition-all active:scale-95" title="אפס צפון ומבט">
+            <svg id="compass-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform">
+                <polygon points="12,2 17,12 12,10 7,12" fill="#ef4444"/>
+                <polygon points="12,22 17,12 12,14 7,12" fill="#475569"/>
+                <circle cx="12" cy="12" r="1.5" fill="#ffffff"/>
             </svg>
             <span class="hidden sm:inline">צפון</span>
         </button>
 
-        <!-- Aerial / Satellite Imagery Toggle -->
-        <button id="btn-aerial-toggle" class="glass-panel min-w-[44px] min-h-[42px] px-4 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 hover:bg-white transition-all active:scale-95" title="הצג/הסתר תצלום אוויר">
-            <svg id="aerial-icon" class="w-5 h-5 text-slate-600 transition-colors duration-200" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Bottom layer -->
-                <path d="M12 15.5L3 11L12 6.5L21 11L12 15.5Z" fill="#cbd5e1" fill-opacity="0.35" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" transform="translate(0, 4)"/>
-                <!-- Middle layer -->
-                <path d="M12 15.5L3 11L12 6.5L21 11L12 15.5Z" fill="#e2e8f0" fill-opacity="0.55" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" transform="translate(0, 0)"/>
-                <!-- Top layer -->
-                <path d="M12 12L3 7.5L12 3L21 7.5L12 12Z" fill="#f8fafc" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <!-- Aerial / Satellite Toggle (Stacked Layers SVG) -->
+        <button id="btn-aerial" class="glass-panel min-w-[44px] min-h-[42px] px-3.5 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition-all active:scale-95" title="החלף בין מפה לתצלום אוויר">
+            <svg id="layers-icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3L3 8L12 13L21 8L12 3Z" stroke="#334155" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M3 12.5L12 17.5L21 12.5" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 17L12 22L21 17" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <span class="hidden sm:inline" id="aerial-label">תצלום אוויר</span>
         </button>
+
+        <!-- Shade Score Probe Tool -->
+        <button id="btn-shade-probe" class="glass-panel min-w-[44px] min-h-[42px] px-3.5 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition-all active:scale-95" title="בדיקת אחוז הצללה בנקודה">
+            <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Sun Rays -->
+                <g stroke="#e5a94e" stroke-width="2.6" stroke-linecap="round">
+                    <line x1="32" y1="5" x2="32" y2="11"/>
+                    <line x1="15" y1="12" x2="19" y2="16"/>
+                    <line x1="49" y1="12" x2="45" y2="16"/>
+                    <line x1="8" y1="27" x2="14" y2="27"/>
+                    <line x1="56" y1="27" x2="50" y2="27"/>
+                    <line x1="22" y1="8" x2="24" y2="13"/>
+                    <line x1="42" y1="8" x2="40" y2="13"/>
+                </g>
+                <!-- Golden Half Sun -->
+                <path d="M18 30 A14 14 0 0 1 46 30 Z" fill="#f6c453" stroke="#d9932f" stroke-width="1.5"/>
+                <!-- Dark Indigo-Slate Half Gauge -->
+                <path d="M10 34 H54 A22 22 0 0 1 10 34 Z" fill="#4f4a73"/>
+                <!-- Subtle Gauge Ticks -->
+                <g stroke="#a5a1c4" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="15" y1="39" x2="18" y2="40"/>
+                    <line x1="20" y1="47" x2="22" y2="44.5"/>
+                    <line x1="32" y1="52" x2="32" y2="48.5"/>
+                    <line x1="44" y1="47" x2="42" y2="44.5"/>
+                    <line x1="49" y1="39" x2="46" y2="40"/>
+                </g>
+                <!-- Percentage Symbol -->
+                <text x="32" y="47" text-anchor="middle" fill="#ffffff" font-family="Heebo, Arial, sans-serif" font-size="14" font-weight="800">%</text>
+            </svg>
+            <span class="hidden sm:inline">בדיקת צל</span>
+        </button>
+    </div>
+
+    <!-- Shade Analysis Result Card (appears after clicking on map in Probe mode) -->
+    <div id="shade-result-card" class="hidden fixed top-56 sm:top-60 left-3 sm:left-4 z-20 glass-panel rounded-2xl p-3.5 w-60 text-xs shadow-lg">
+        <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200/80">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-simple text-indigo-600"></i> ניתוח הצללה יומי
+            </span>
+            <button id="btn-close-probe" class="w-5 h-5 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark text-[10px]"></i>
+            </button>
+        </div>
+        <div class="flex items-baseline justify-between mb-1">
+            <span class="text-slate-600">אחוז הצללה (07:00–19:00):</span>
+            <span id="shade-score-pct" class="text-lg font-bold text-indigo-700 tabular-nums">--%</span>
+        </div>
+        <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="shade-score-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="shade-score-tip" class="text-[10px] text-slate-600 mt-1.5 leading-snug"></p>
     </div>
 
     <!-- Bottom Right Collapsible Map Legend & Scale Bar -->
-    <div class="fixed bottom-32 sm:bottom-5 right-3 sm:right-4 z-20 flex flex-col items-end gap-2.5">
-        <!-- Legend Card (starts collapsed on mobile, open on desktop via JS) -->
-        <div id="legend-panel" class="glass-panel rounded-3xl p-4 w-56 sm:w-64 text-xs transition-all origin-bottom-right hidden">
+    <div class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-2">
+        <div id="legend-panel" class="hidden glass-panel rounded-3xl p-3.5 w-56 text-xs">
             <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-200/80">
-                <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-layer-group text-slate-500"></i> מקרא מפה
+                <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-slate-600"></i> מקרא מפה
                 </span>
-                <button id="btn-close-legend" class="w-6 h-6 rounded-lg hover:bg-slate-200/70 flex items-center justify-center text-slate-500">
-                    <i class="fa-solid fa-xmark"></i>
+                <button id="btn-close-legend" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
-            <div class="space-y-2 text-slate-600">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-3.5 h-3.5 rounded bg-[#e2e0d8] border border-slate-400/50 inline-block shrink-0"></span>
+            <div class="space-y-2 text-[11px] font-medium text-slate-700">
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-[#e8dcc8] border border-slate-400/50 shrink-0"></span>
                     <span>מבנים (גובה לפי קומות)</span>
                 </div>
-                <div class="flex items-center gap-2.5">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#4d7c59] border border-emerald-900/20 inline-block shrink-0"></span>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-[#4b733b] shrink-0"></span>
                     <span>חופות עצים ושדרה</span>
                 </div>
-                <div class="flex items-center gap-2.5">
-                    <span class="w-3.5 h-3.5 rounded bg-[#334155]/45 inline-block shrink-0"></span>
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded bg-slate-500/60 shrink-0"></span>
                     <span>שכבת צל דינמית</span>
                 </div>
-                <div class="pt-1.5 mt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-slate-500">
-                    <span>קנה מידה (משוער)</span>
-                    <span id="scale-bar-label" class="font-mono font-bold text-slate-700">1:1250</span>
+                <div class="pt-1.5 border-t border-slate-200/80">
+                    <div class="flex justify-between text-[10px] text-slate-600 mb-1">
+                        <span>קנה מידה (משוער)</span>
+                        <span id="scale-label" class="font-bold">1:2000</span>
+                    </div>
+                    <div class="w-full h-1.5 border border-slate-500 flex overflow-hidden rounded-full">
+                        <div class="w-1/2 bg-slate-700"></div>
+                        <div class="w-1/2 bg-white"></div>
+                    </div>
                 </div>
-                <div class="w-full h-1.5 flex rounded-full overflow-hidden border border-slate-300">
-                    <div class="w-1/2 bg-slate-700"></div>
-                    <div class="w-1/2 bg-white"></div>
-                </div>
-                <div id="legend-source-note" class="text-[10px] text-amber-700 bg-amber-50/90 border border-amber-200/70 rounded-lg p-1.5 leading-snug">
-                    <i class="fa-solid fa-circle-info ml-1"></i>
-                    מנסה למשוך שכבת מבנים אמיתית מעיריית תל אביב (gisn.tel-aviv.gov.il).
+                <div id="legend-source-note" class="text-[10px] text-slate-700 bg-slate-100/90 border border-slate-300/70 rounded-lg p-1.5 leading-snug font-medium">
+                    <i class="fa-solid fa-circle-info ml-1 text-amber-600"></i>
+                    טוען שכבות מבנים, כבישים ועצים...
                 </div>
             </div>
         </div>
 
-        <!-- Legend Toggle Button -->
-        <button id="btn-toggle-legend" class="glass-panel min-w-[44px] min-h-[42px] px-4 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-700 hover:bg-white transition-all shadow-sm">
-            <i class="fa-solid fa-sliders text-slate-600"></i>
+        <!-- Legend Toggle Button (only visible when panel is closed) -->
+        <button id="btn-toggle-legend" class="glass-panel min-w-[44px] min-h-[42px] px-4 rounded-full flex items-center justify-center gap-2 text-xs font-semibold text-slate-800 hover:bg-white transition-all shadow-sm hidden">
+            <i class="fa-solid fa-sliders text-slate-700"></i>
             <span class="hidden sm:inline">מקרא</span>
         </button>
     </div>
 
-    <!-- Bottom Center Floating Control Bar (Time & Date) -->
-    <div class="fixed bottom-3 inset-x-3 sm:bottom-5 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[500px] z-20">
-        <div class="glass-panel rounded-[28px] px-5 py-3.5 sm:px-6 sm:py-4 shadow-lg">
-            <!-- Top Row: Time Display, Play Button, Date Picker -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div class="flex items-center gap-3">
-                    <button id="btn-play" class="w-12 h-12 rounded-full bg-white text-amber-500 border border-amber-200/80 flex items-center justify-center hover:bg-amber-50 active:scale-95 transition-all shadow-md shrink-0" title="הפעל אנימציית יום">
-                        <i id="play-icon" class="fa-solid fa-play text-base ml-0.5"></i>
+    <!-- Bottom Center Floating Solar Control Bar -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] sm:w-[460px] max-w-[480px]">
+        <div class="glass-panel rounded-3xl p-3 sm:p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <!-- Play Button + Current Time -->
+                <div class="flex items-center gap-2.5">
+                    <button id="btn-play" class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 text-amber-500 hover:bg-amber-50 flex items-center justify-center shadow-md transition-all active:scale-95 shrink-0" title="נגן / השהה אנימציה יומית">
+                        <i id="play-icon" class="fa-solid fa-play text-sm ml-0.5"></i>
                     </button>
                     <div>
-                        <div id="display-time" class="text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums leading-none">12:00</div>
-                        <div id="display-sun-state" class="text-[11px] font-semibold text-amber-600 mt-1">אור יום מלא</div>
+                        <div id="display-time" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-none tabular-nums">12:00</div>
+                        <div id="display-sun-state" class="text-[11px] font-semibold text-amber-700 mt-0.5">אור יום מלא</div>
                     </div>
                 </div>
 
-                <!-- Date Picker -->
+                <!-- Date Picker + Shortcuts -->
                 <div class="flex flex-col items-end">
-                    <input type="date" id="date-picker" class="bg-white/70 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer" value="2027-06-21">
-                    <!-- Quick Seasonal Shortcuts -->
+                    <input type="date" id="date-picker" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer" value="2027-06-21">
                     <div class="flex items-center gap-1 mt-1">
-                        <button data-date="2027-03-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200/70 hover:bg-amber-200/80 text-slate-700 transition-colors">אביב</button>
-                        <button data-date="2027-06-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-100 text-amber-800 border border-amber-300/70 hover:bg-amber-200/80 transition-colors">קיץ</button>
-                        <button data-date="2027-12-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200/70 hover:bg-amber-200/80 text-slate-700 transition-colors">חורף</button>
+                        <button id="btn-now" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-colors">עכשיו</button>
+                        <button data-date="2027-03-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200 hover:bg-amber-200/80 text-slate-800 transition-colors">אביב</button>
+                        <button data-date="2027-06-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200/80 transition-colors">קיץ</button>
+                        <button data-date="2027-12-21" class="quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200 hover:bg-amber-200/80 text-slate-800 transition-colors">חורף</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Time Slider -->
-            <div class="px-1">
+            <!-- Time Quick Presets & Heat Load Badge -->
+            <div class="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+                <div class="flex items-center gap-1">
+                    <button data-minutes="480" class="quick-time px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 transition-colors">בוקר</button>
+                    <button data-minutes="720" class="quick-time px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 transition-colors">צהריים</button>
+                    <button data-minutes="1050" class="quick-time px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 hover:bg-amber-100 text-slate-700 border border-slate-200 transition-colors">שקיעה</button>
+                </div>
+                <span id="heat-load-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200/80">קרינה בינונית</span>
+            </div>
+
+            <!-- Time Slider (LTR for intuitive 00:00 -> 24:00 progression) -->
+            <div class="px-1" dir="ltr">
                 <input type="range" id="time-slider" class="sun-slider" min="0" max="1439" value="720" step="1">
-                <div class="flex justify-between text-[10px] font-medium text-slate-500 mt-1 tabular-nums">
+                <div class="flex justify-between text-[10px] font-semibold text-slate-600 mt-1 tabular-nums">
                     <span>00:00</span>
                     <span>06:00</span>
                     <span>12:00</span>
@@ -288,19 +313,20 @@
     </div>
 
     <script>
-        // Coordinates of Tel Aviv-Yafo
+        // Tel Aviv-Yafo coordinates (Center)
         const TLV_LAT = 32.0853;
         const TLV_LNG = 34.7818;
 
-        // Global State
+        // App State
         const state = {
             dateStr: '2027-06-21',
-            minutes: 720, // 12:00 PM
+            minutes: 720,
             isPlaying: false,
             shadowsEnabled: true,
             aerialEnabled: false,
-            mode: '3d', // '2d' or '3d'
-            isTransitioningCamera: false
+            mode: '3d',
+            isTransitioningCamera: false,
+            probeActive: false
         };
 
         // Three.js Core Variables
@@ -310,87 +336,110 @@
         let buildingsGroup;
         let mapDataGroup;
         let aerialGroup;
+        let landmarksGroup;
+        let probeMarker = null;
         let aerialLoaded = false;
         let searchMarker = null;
         let cameraTargetPos = null;
         let controlsTargetPos = null;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
 
         // DOM Elements
         const container = document.getElementById('canvas-container');
-        const timeSlider = document.getElementById('time-slider');
         const datePicker = document.getElementById('date-picker');
+        const timeSlider = document.getElementById('time-slider');
         const displayTime = document.getElementById('display-time');
         const displaySunState = document.getElementById('display-sun-state');
         const readoutElevation = document.getElementById('readout-elevation');
         const readoutAzimuth = document.getElementById('readout-azimuth');
         const btnPlay = document.getElementById('btn-play');
         const playIcon = document.getElementById('play-icon');
-        const btn2D = document.getElementById('btn-2d');
-        const btn3D = document.getElementById('btn-3d');
-        const btnShadowToggle = document.getElementById('btn-shadow-toggle');
-        const cubeShadowShape = document.getElementById('cube-shadow-shape');
-        const cubeRightFace = document.getElementById('cube-right-face');
+        const btn2d = document.getElementById('btn-2d');
+        const btn3d = document.getElementById('btn-3d');
+        const btnShadow = document.getElementById('btn-shadow');
         const shadowLabel = document.getElementById('shadow-label');
-        const btnResetView = document.getElementById('btn-reset-view');
-        const compassArrow = document.getElementById('compass-arrow');
-        const btnAerialToggle = document.getElementById('btn-aerial-toggle');
-        const aerialIcon = document.getElementById('aerial-icon');
+        const cubeGroundShadow = document.getElementById('cube-ground-shadow');
+        const cubeRightFace = document.getElementById('cube-right-face');
+        const btnNorth = document.getElementById('btn-north');
+        const compassIcon = document.getElementById('compass-icon');
+        const btnAerial = document.getElementById('btn-aerial');
         const aerialLabel = document.getElementById('aerial-label');
+        const layersIconSvg = document.getElementById('layers-icon-svg');
         const legendPanel = document.getElementById('legend-panel');
         const btnToggleLegend = document.getElementById('btn-toggle-legend');
         const btnCloseLegend = document.getElementById('btn-close-legend');
-        const scaleBarLabel = document.getElementById('scale-bar-label');
+        const scaleLabel = document.getElementById('scale-label');
         const gisStatus = document.getElementById('gis-status');
         const btnReloadGis = document.getElementById('btn-reload-gis');
         const legendSourceNote = document.getElementById('legend-source-note');
         const searchForm = document.getElementById('search-form');
         const searchInput = document.getElementById('search-input');
         const searchFeedback = document.getElementById('search-feedback');
+        const btnShadeProbe = document.getElementById('btn-shade-probe');
+        const shadeResultCard = document.getElementById('shade-result-card');
+        const btnCloseProbe = document.getElementById('btn-close-probe');
+        const shadeScorePct = document.getElementById('shade-score-pct');
+        const shadeScoreBar = document.getElementById('shade-score-bar');
+        const shadeScoreTip = document.getElementById('shade-score-tip');
+        const heatLoadBadge = document.getElementById('heat-load-badge');
+        const btnNow = document.getElementById('btn-now');
 
+        // Default legend visibility based on screen size
         if (window.innerWidth >= 640) {
             legendPanel.classList.remove('hidden');
+            btnToggleLegend.classList.add('hidden');
+        } else {
+            btnToggleLegend.classList.remove('hidden');
         }
 
+        // Convert WGS84 (lng, lat) to local scene meters relative to Tel Aviv center
+        function projectCoord(lng, lat) {
+            const originLng = 34.7818;
+            const originLat = 32.0753;
+            const cosLat = Math.cos(originLat * Math.PI / 180);
+            const scale = 0.45; // crisp city scale
+            const x = (lng - originLng) * 111320 * cosLat * scale;
+            const z = -(lat - originLat) * 110540 * scale;
+            return { x, z };
+        }
+
+        // Initialize Three.js Scene
         function initScene() {
             scene = new THREE.Scene();
-            scene.background = new THREE.Color('#dfe6ed');
+            scene.background = new THREE.Color('#dce5ee');
 
-            // Camera
-            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 1000);
-            camera.position.set(110, 125, 130);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 5000);
+            camera.position.set(160, 170, 210);
 
-            // Renderer
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.05;
             container.appendChild(renderer.domElement);
 
-            // OrbitControls (Full Mouse & Multi-Touch support)
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
             controls.maxPolarAngle = Math.PI / 2 - 0.05;
-            controls.minDistance = 40;
-            controls.maxDistance = 320;
+            controls.minDistance = 25;
+            controls.maxDistance = 1200;
             controls.target.set(0, 0, 0);
 
-            // Lights
-            hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.42);
+            // Lights (warmer sun vs cooler bluish-gray sky for sharper shadow contrast)
+            hemiLight = new THREE.HemisphereLight(0xc7d9ee, 0x64748b, 0.34);
             scene.add(hemiLight);
 
-            ambientLight = new THREE.AmbientLight(0xffffff, 0.15);
+            ambientLight = new THREE.AmbientLight(0x94a3b8, 0.14);
             scene.add(ambientLight);
 
-            sunLight = new THREE.DirectionalLight(0xfff5e4, 1.55);
+            sunLight = new THREE.DirectionalLight(0xffe7b8, 1.85);
             sunLight.castShadow = true;
             sunLight.shadow.mapSize.width = 4096;
             sunLight.shadow.mapSize.height = 4096;
             sunLight.shadow.camera.near = 10;
-            sunLight.shadow.camera.far = 1200;
+            sunLight.shadow.camera.far = 1800;
             const d = 650;
             sunLight.shadow.camera.left = -d;
             sunLight.shadow.camera.right = d;
@@ -399,11 +448,13 @@
             sunLight.shadow.bias = -0.0004;
             scene.add(sunLight);
 
-            // Visual Sun indicator sphere
-            const sunGeo = new THREE.SphereGeometry(5, 16, 16);
-            const sunMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+            // Visual sun indicator sphere
+            const sunGeo = new THREE.SphereGeometry(8, 16, 16);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
             sunSphere = new THREE.Mesh(sunGeo, sunMat);
-            // Container group for dynamic buildings & real map layers
+            scene.add(sunSphere);
+
+            // Layer groups
             buildingsGroup = new THREE.Group();
             scene.add(buildingsGroup);
             mapDataGroup = new THREE.Group();
@@ -411,153 +462,184 @@
             aerialGroup = new THREE.Group();
             aerialGroup.visible = false;
             scene.add(aerialGroup);
+            landmarksGroup = new THREE.Group();
+            scene.add(landmarksGroup);
 
-            // Build base ground & Mediterranean Sea
             buildBaseEnvironment();
-
-            // Load real Tel Aviv GIS / OSM buildings, roads, parks, trees & sea
+            addTelAvivLandmarks();
             loadTelAvivGISBuildings();
-
-            // Setup UI event listeners & initial sun position
             setupUIEvents();
             updateSunPosition();
 
-            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
         }
 
-        // Update GIS status indicator in top card & legend
+        // Update GIS status indicator (short status at top, detailed counts inside legend only)
         function setGisStatus(type, message) {
             if (!gisStatus) return;
             const dotColor = type === 'success' ? 'bg-emerald-500' :
                              type === 'error' ? 'bg-rose-500' : 'bg-amber-400 animate-pulse';
-            gisStatus.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>${message}`;
+            const shortMsg = type === 'success' ? 'נתוני תל אביב פעילים' : message;
+            gisStatus.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>${shortMsg}`;
             if (legendSourceNote) {
-                legendSourceNote.innerHTML = `<i class="fa-solid fa-circle-info ml-1"></i>${message}`;
+                legendSourceNote.innerHTML = `<i class="fa-solid fa-circle-info ml-1 text-amber-600"></i>${message}`;
             }
         }
 
-        // Safely clear all meshes from buildingsGroup
-        function clearBuildingsGroup() {
-            if (!buildingsGroup) return;
-            while (buildingsGroup.children.length > 0) {
-                const child = buildingsGroup.children[0];
-                buildingsGroup.remove(child);
-            }
+        function clearCityGroups() {
+            while (buildingsGroup.children.length > 0) buildingsGroup.remove(buildingsGroup.children[0]);
+            while (mapDataGroup.children.length > 0) mapDataGroup.remove(mapDataGroup.children[0]);
         }
 
-        // Safely clear all meshes from mapDataGroup (roads, parks, trees)
-        function clearMapDataGroup() {
-            if (!mapDataGroup) return;
-            while (mapDataGroup.children.length > 0) {
-                const child = mapDataGroup.children[0];
-                mapDataGroup.remove(child);
-            }
+        // Smooth ground plane, Mediterranean Sea coastline & golden beach
+        function buildBaseEnvironment() {
+            const groundGeo = new THREE.PlaneGeometry(3600, 3600);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0xd5cdc0, roughness: 0.96, metalness: 0.0 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -0.05;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Mediterranean Sea on the West side
+            const seaGeo = new THREE.PlaneGeometry(1600, 3600);
+            const seaMat = new THREE.MeshStandardMaterial({ color: 0x6aa6c8, roughness: 0.35, metalness: 0.1 });
+            const sea = new THREE.Mesh(seaGeo, seaMat);
+            sea.rotation.x = -Math.PI / 2;
+            sea.rotation.z = -0.18;
+            sea.position.set(-1320, 0.02, -40);
+            sea.receiveShadow = true;
+            scene.add(sea);
+
+            // Sandy Beach strip
+            const beachGeo = new THREE.PlaneGeometry(75, 3600);
+            const beachMat = new THREE.MeshStandardMaterial({ color: 0xe8d6b3, roughness: 0.95 });
+            const beach = new THREE.Mesh(beachGeo, beachMat);
+            beach.rotation.x = -Math.PI / 2;
+            beach.rotation.z = -0.18;
+            beach.position.set(-510, 0.03, -40);
+            beach.receiveShadow = true;
+            scene.add(beach);
         }
 
-        // Coordinate conversion helper (WGS84 -> local 3D meters scaled)
-        const ORIGIN_LNG = 34.7818; // Central Tel Aviv
-        const ORIGIN_LAT = 32.0750;
-        const METERS_PER_DEG_LAT = 110890;
-        const METERS_PER_DEG_LNG = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
-        const SCALE = 0.25; // Scale factor so all of Tel Aviv fits smoothly
+        // Create crisp floating sprite label for key Tel Aviv landmarks
+        function createLabelSprite(text) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 280;
+            canvas.height = 64;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.25)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(10, 10, 260, 44, 22);
+            ctx.fill();
+            ctx.stroke();
 
-        function projectCoord(lng, lat) {
-            return {
-                x: (lng - ORIGIN_LNG) * METERS_PER_DEG_LNG * SCALE,
-                z: -(lat - ORIGIN_LAT) * METERS_PER_DEG_LAT * SCALE
-            };
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 24px Heebo, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 140, 33);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.SpriteMaterial({ map: texture, depthTest: false });
+            const sprite = new THREE.Sprite(material);
+            sprite.scale.set(34, 7.8, 1);
+            return sprite;
         }
 
-        // Fetch real buildings, roads, parks & trees for Tel Aviv (OSM Overpass API + TLV GIS)
+        // Add recognizable Tel Aviv landmarks for instant spatial orientation
+        function addTelAvivLandmarks() {
+            const landmarks = [
+                { name: 'מרכז עזריאלי', lng: 34.7921, lat: 32.0744, h: 48 },
+                { name: 'דיזנגוף סנטר', lng: 34.7751, lat: 32.0754, h: 24 },
+                { name: 'כיכר הבימה', lng: 34.7791, lat: 32.0728, h: 20 },
+                { name: 'כיכר רבין', lng: 34.7805, lat: 32.0808, h: 20 },
+                { name: 'שדרות רוטשילד', lng: 34.7735, lat: 32.0655, h: 18 }
+            ];
+            landmarks.forEach(lm => {
+                const p = projectCoord(lm.lng, lm.lat);
+                const sprite = createLabelSprite(lm.name);
+                sprite.position.set(p.x, lm.h, p.z);
+                landmarksGroup.add(sprite);
+            });
+        }
+
+        // Load real Tel Aviv buildings, roads, parks & trees via Overpass API
         async function loadTelAvivGISBuildings() {
-            setGisStatus('loading', 'טוען את כל תל אביב (מבנים, כבישים, עצים וים)...');
-
-            const tryFetch = async (url) => {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return await res.json();
-            };
-
-            // Bounding box covering wide Tel Aviv-Yafo (South Yafo to North Tel Aviv, Sea to Ayalon)
-            const bboxOSM = '32.045,34.745,32.105,34.805';
+            setGisStatus('loading', 'טוען נתוני אמת של תל אביב-יפו...');
+            const bbox = '32.055,34.758,32.095,34.798';
+            const overpassQuery = `[out:json][timeout:30];(
+                way["building"](${bbox});
+                way["highway"~"motorway|trunk|primary|secondary|tertiary|residential"](${bbox});
+                way["leisure"="park"](${bbox});
+                node["natural"="tree"](${bbox});
+            );out body;>;out skel qt;`;
 
             try {
-                // Single Overpass query fetching buildings, major roads, parks, and trees
-                const overpassQuery = `[out:json][timeout:25];(
-                    way["building"](${bboxOSM});
-                    way["highway"~"primary|secondary|tertiary|residential|motorway|trunk"](${bboxOSM});
-                    way["leisure"="park"](${bboxOSM});
-                    way["landuse"="grass"](${bboxOSM});
-                    node["natural"="tree"](${bboxOSM});
-                );out body;>;out skel qt;`;
+                const url = 'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(overpassQuery);
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Overpass API error');
+                const data = await res.json();
 
-                const overpassUrl = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassQuery)}`;
-                const data = await tryFetch(overpassUrl);
+                const nodes = {};
+                const buildings = [];
+                const roads = [];
+                const parks = [];
+                const trees = [];
 
-                if (data && data.elements) {
-                    const nodes = new Map();
-                    const buildings = [];
-                    const roads = [];
-                    const parks = [];
-                    const trees = [];
-
-                    data.elements.forEach(el => {
-                        if (el.type === 'node') {
-                            nodes.set(el.id, [el.lon, el.lat]);
-                            if (el.tags && el.tags.natural === 'tree') {
-                                trees.push([el.lon, el.lat]);
-                            }
+                data.elements.forEach(el => {
+                    if (el.type === 'node') {
+                        nodes[el.id] = [el.lon, el.lat];
+                        if (el.tags && el.tags.natural === 'tree') {
+                            trees.push([el.lon, el.lat]);
                         }
-                    });
+                    }
+                });
 
-                    data.elements.forEach(el => {
-                        if (el.type !== 'way' || !el.nodes || !el.tags) return;
-                        const coords = el.nodes.map(id => nodes.get(id)).filter(Boolean);
+                data.elements.forEach(el => {
+                    if (el.type === 'way' && el.nodes && el.nodes.length >= 2) {
+                        const coords = el.nodes.map(id => nodes[id]).filter(Boolean);
                         if (coords.length < 2) return;
-
-                        if (el.tags.building && coords.length >= 3) {
-                            const levels = parseFloat(el.tags['building:levels']) || 0;
-                            const height = parseFloat(el.tags.height) || (levels > 0 ? levels * 3.4 : 0);
-                            buildings.push({
-                                type: 'Feature',
-                                properties: { HEIGHT: height, FLOORS: levels },
-                                geometry: { type: 'Polygon', coordinates: [coords] }
-                            });
-                        } else if (el.tags.highway) {
-                            roads.push({ type: el.tags.highway, coords });
-                        } else if ((el.tags.leisure === 'park' || el.tags.landuse === 'grass') && coords.length >= 3) {
+                        const tags = el.tags || {};
+                        if (tags.building && coords.length >= 3) {
+                            const levels = parseFloat(tags['building:levels']) || 0;
+                            const heightTag = parseFloat(tags.height) || 0;
+                            const height = heightTag > 0 ? heightTag : (levels > 0 ? levels * 3.4 : 12 + (el.id % 4) * 3);
+                            buildings.push({ ring: coords, height });
+                        } else if (tags.highway) {
+                            roads.push({ coords, type: tags.highway });
+                        } else if (tags.leisure === 'park' && coords.length >= 3) {
                             parks.push(coords);
                         }
-                    });
+                    }
+                });
 
-                    clearBuildingsGroup();
-                    clearMapDataGroup();
+                if (buildings.length > 0) {
+                    clearCityGroups();
                     renderOSMParks(parks);
                     renderOSMRoads(roads);
                     renderGeoJSONBuildings(buildings);
                     renderOSMTrees(trees);
-
                     setGisStatus('success', `נטענו ${buildings.length.toLocaleString()} מבנים, ${roads.length.toLocaleString()} כבישים ו-${trees.length.toLocaleString()} עצים (OSM)`);
                     return;
                 }
             } catch (err) {
-                console.warn('Overpass OSM fetch failed, loading demo fallback:', err);
+                console.warn('Live OSM fetch failed, using architectural demo block:', err);
             }
 
-            // Fallback to local architectural demo if network/CORS fails
-            buildTelAvivDemoBuildings();
-            setGisStatus('error', 'שרת הנתונים לא זמין — מוצגת הדמיה מקומית');
+            setGisStatus('error', 'מצב הדמיה מקומית (השרת לא הגיב)');
+            buildFallbackDemoBlock();
         }
 
-        // Render real parks & green areas from OpenStreetMap
+        // Render real parks & green areas with subtle 3D foliage volume
         function renderOSMParks(parks) {
-            const parkMat = new THREE.MeshStandardMaterial({
-                color: 0x6b9358,
-                roughness: 0.96,
-                metalness: 0.0,
-                side: THREE.DoubleSide
-            });
-
+            const parkMat = new THREE.MeshStandardMaterial({ color: 0x5c8b47, roughness: 0.96, side: THREE.DoubleSide });
             parks.forEach(ring => {
                 if (!ring || ring.length < 3) return;
                 const shape = new THREE.Shape();
@@ -566,369 +648,305 @@
                     if (i === 0) shape.moveTo(p.x, -p.z);
                     else shape.lineTo(p.x, -p.z);
                 });
-                const geo = new THREE.ShapeGeometry(shape);
+                const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.45, bevelEnabled: false });
                 geo.rotateX(-Math.PI / 2);
                 const mesh = new THREE.Mesh(geo, parkMat);
-                mesh.position.y = 0.08;
+                mesh.position.y = 0.06;
                 mesh.receiveShadow = true;
                 mapDataGroup.add(mesh);
             });
         }
 
-        // Render real roads from OpenStreetMap as scaled 3D ribbons matching real-world widths
+        // Render roads as 3D ribbons with realistic widths
         function renderOSMRoads(roads) {
-            // Estimated real-world road widths in meters (converted with SCALE)
-            const roadWidthsMeters = {
-                motorway: 18,
-                trunk: 15,
-                primary: 12,
-                secondary: 9.5,
-                tertiary: 7.5,
-                residential: 5.5
+            const widthMap = {
+                motorway: 8.5, trunk: 7.5, primary: 5.5,
+                secondary: 4.2, tertiary: 3.2, residential: 2.3
             };
-
-            const matMajor = new THREE.MeshStandardMaterial({
-                color: 0x6e6d68,
-                roughness: 0.92,
-                metalness: 0.0,
-                side: THREE.DoubleSide
-            });
-            const matMinor = new THREE.MeshStandardMaterial({
-                color: 0x8f8d87,
-                roughness: 0.94,
-                metalness: 0.0,
-                side: THREE.DoubleSide
-            });
-
-            const buildRibbonGeometry = (coords, halfWidth) => {
-                const pts = coords.map(c => projectCoord(c[0], c[1]));
-                const positions = [];
-                const indices = [];
-
-                for (let i = 0; i < pts.length; i++) {
-                    const curr = pts[i];
-                    let dx = 0, dz = 0;
-                    if (i < pts.length - 1) {
-                        dx += pts[i + 1].x - curr.x;
-                        dz += pts[i + 1].z - curr.z;
-                    }
-                    if (i > 0) {
-                        dx += curr.x - pts[i - 1].x;
-                        dz += curr.z - pts[i - 1].z;
-                    }
-                    const len = Math.hypot(dx, dz) || 1;
-                    // Perpendicular normal vector on the XZ ground plane
-                    const nx = (-dz / len) * halfWidth;
-                    const nz = (dx / len) * halfWidth;
-
-                    positions.push(curr.x + nx, 0.14, curr.z + nz);
-                    positions.push(curr.x - nx, 0.14, curr.z - nz);
-
-                    if (i < pts.length - 1) {
-                        const base = i * 2;
-                        indices.push(base, base + 1, base + 2);
-                        indices.push(base + 1, base + 3, base + 2);
-                    }
-                }
-
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-                geo.setIndex(indices);
-                geo.computeVertexNormals();
-                return geo;
-            };
+            const mainMat = new THREE.MeshStandardMaterial({ color: 0x6e6d68, roughness: 0.92, side: THREE.DoubleSide });
+            const minorMat = new THREE.MeshStandardMaterial({ color: 0x8f8d87, roughness: 0.92, side: THREE.DoubleSide });
 
             roads.forEach(road => {
-                if (!road.coords || road.coords.length < 2) return;
-                const widthMeters = roadWidthsMeters[road.type] || 5.5;
-                const halfWidth = (widthMeters * SCALE) / 2;
-                const geo = buildRibbonGeometry(road.coords, halfWidth);
-                const isMajor = ['motorway', 'trunk', 'primary', 'secondary'].includes(road.type);
-                const mesh = new THREE.Mesh(geo, isMajor ? matMajor : matMinor);
+                const coords = road.coords;
+                const w = (widthMap[road.type] || 2.3) * 0.5;
+                const positions = [];
+                for (let i = 0; i < coords.length - 1; i++) {
+                    const p1 = projectCoord(coords[i][0], coords[i][1]);
+                    const p2 = projectCoord(coords[i + 1][0], coords[i + 1][1]);
+                    const dx = p2.x - p1.x;
+                    const dz = p2.z - p1.z;
+                    const len = Math.hypot(dx, dz);
+                    if (len < 0.01) continue;
+                    const nx = (-dz / len) * w;
+                    const nz = (dx / len) * w;
+                    const y = 0.08;
+                    positions.push(
+                        p1.x + nx, y, p1.z + nz,
+                        p1.x - nx, y, p1.z - nz,
+                        p2.x + nx, y, p2.z + nz,
+                        p2.x + nx, y, p2.z + nz,
+                        p1.x - nx, y, p1.z - nz,
+                        p2.x - nx, y, p2.z - nz
+                    );
+                }
+                if (positions.length === 0) return;
+                const geo = new THREE.BufferGeometry();
+                geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                geo.computeVertexNormals();
+                const isMain = road.type === 'motorway' || road.type === 'trunk' || road.type === 'primary';
+                const mesh = new THREE.Mesh(geo, isMain ? mainMat : minorMat);
                 mesh.receiveShadow = true;
                 mapDataGroup.add(mesh);
             });
         }
 
-        // Render real trees from OpenStreetMap using InstancedMesh for smooth 60 FPS
-        function renderOSMTrees(trees) {
-            const limit = Math.min(trees.length, 4000);
-            const crownGeo = new THREE.DodecahedronGeometry(1.6, 0);
-            const crownMat = new THREE.MeshStandardMaterial({ color: 0x4b733b, roughness: 0.85 });
-            const instanced = new THREE.InstancedMesh(crownGeo, crownMat, limit);
-            instanced.castShadow = true;
-            instanced.receiveShadow = true;
+        // Render real extruded buildings with architectural Tel Aviv palette
+        function renderGeoJSONBuildings(buildings) {
+            const matLow = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.85, metalness: 0.02 });
+            const matMid = new THREE.MeshStandardMaterial({ color: 0xede3d3, roughness: 0.82, metalness: 0.03 });
+            const matTower = new THREE.MeshStandardMaterial({ color: 0xc2d0dc, roughness: 0.42, metalness: 0.25 });
+            const edgeMat = new THREE.LineBasicMaterial({ color: 0x8d8374, transparent: true, opacity: 0.35 });
 
-            const dummy = new THREE.Object3D();
-            for (let i = 0; i < limit; i++) {
-                const p = projectCoord(trees[i][0], trees[i][1]);
-                dummy.position.set(p.x, 2.2, p.z);
-                const s = 0.7 + Math.random() * 0.7;
-                dummy.scale.set(s, s, s);
-                dummy.updateMatrix();
-                instanced.setMatrixAt(i, dummy.matrix);
-            }
-            mapDataGroup.add(instanced);
+            buildings.forEach(b => {
+                const shape = new THREE.Shape();
+                b.ring.forEach((coord, i) => {
+                    const p = projectCoord(coord[0], coord[1]);
+                    if (i === 0) shape.moveTo(p.x, -p.z);
+                    else shape.lineTo(p.x, -p.z);
+                });
+                const h = Math.max(2, b.height * 0.45);
+                const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
+                geo.rotateX(-Math.PI / 2);
+                const mat = h > 22 ? matTower : (h > 10 ? matMid : matLow);
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+
+                // Subtle architectural outline for crisp separation from ground at high sun
+                const edges = new THREE.EdgesGeometry(geo, 32);
+                const line = new THREE.LineSegments(edges, edgeMat);
+                mesh.add(line);
+
+                buildingsGroup.add(mesh);
+            });
         }
 
-        // Convert WGS84 GeoJSON polygons to Three.js Extruded meshes centered on Tel Aviv
-        function renderGeoJSONBuildings(features) {
-            const matLow = new THREE.MeshStandardMaterial({ color: 0xefe6d8, roughness: 0.88, metalness: 0.04 });
-            const matMid = new THREE.MeshStandardMaterial({ color: 0xe2d5c1, roughness: 0.84, metalness: 0.06 });
-            const matTower = new THREE.MeshStandardMaterial({ color: 0xc8d3dc, roughness: 0.48, metalness: 0.22 });
+        // Render trees from OSM
+        function renderOSMTrees(trees) {
+            const crownGeo = new THREE.SphereGeometry(2.1, 8, 8);
+            const crownMat = new THREE.MeshStandardMaterial({ color: 0x4b733b, roughness: 0.9 });
+            trees.forEach(coord => {
+                const p = projectCoord(coord[0], coord[1]);
+                const crown = new THREE.Mesh(crownGeo, crownMat);
+                crown.position.set(p.x, 3.2, p.z);
+                crown.scale.set(1, 0.85, 1);
+                crown.castShadow = true;
+                crown.receiveShadow = true;
+                mapDataGroup.add(crown);
+            });
+        }
 
-            features.forEach(feat => {
-                const geom = feat.geometry;
-                if (!geom) return;
-
-                const props = feat.properties || {};
-                let height = parseFloat(props.Gova || props.HEIGHT || props.Height || props.gova_m || 0);
-                if (!height || isNaN(height) || height < 3) {
-                    const floors = parseFloat(props.Komot || props.FLOORS || props.komot || 0);
-                    height = floors > 0 ? floors * 3.4 : 12 + Math.random() * 8;
-                }
-
-                const polygons = geom.type === 'Polygon' ? [geom.coordinates] :
-                                 geom.type === 'MultiPolygon' ? geom.coordinates : [];
-
-                polygons.forEach(poly => {
-                    const ring = poly[0];
-                    if (!ring || ring.length < 3) return;
-
-                    const shape = new THREE.Shape();
-                    ring.forEach((coord, i) => {
-                        const p = projectCoord(coord[0], coord[1]);
-                        // Use -p.z so rotateX(-PI/2) aligns buildings accurately with roads & trees
-                        if (i === 0) shape.moveTo(p.x, -p.z);
-                        else shape.lineTo(p.x, -p.z);
-                    });
-
-                    const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-                        depth: height * SCALE,
-                        bevelEnabled: false
-                    });
-                    // Rotate so extrusion goes upward along Y axis
-                    extrudeGeo.rotateX(-Math.PI / 2);
-
-                    const mat = height > 32 ? matTower : (height > 18 ? matMid : matLow);
-                    const mesh = new THREE.Mesh(extrudeGeo, mat);
+        // Fallback architectural urban block if network is unavailable
+        function buildFallbackDemoBlock() {
+            clearCityGroups();
+            const mat = new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.85 });
+            for (let x = -120; x <= 120; x += 40) {
+                for (let z = -120; z <= 120; z += 40) {
+                    const h = 10 + Math.abs(Math.sin(x * 0.05 + z * 0.07)) * 30;
+                    const mesh = new THREE.Mesh(new THREE.BoxGeometry(22, h, 22), mat);
+                    mesh.position.set(x, h / 2, z);
                     mesh.castShadow = true;
                     mesh.receiveShadow = true;
                     buildingsGroup.add(mesh);
-                });
-            });
+                }
+            }
         }
 
-        // Smooth ground plane & Mediterranean Sea coastline along the west side of Tel Aviv
-        function buildBaseEnvironment() {
-            // Land ground plane
-            const groundGeo = new THREE.PlaneGeometry(3200, 3200);
-            const groundMat = new THREE.MeshStandardMaterial({
-                color: 0xe9e2d6,
-                roughness: 0.95,
-                metalness: 0.0
-            });
-            const ground = new THREE.Mesh(groundGeo, groundMat);
-            ground.rotation.x = -Math.PI / 2;
-            ground.receiveShadow = true;
-            scene.add(ground);
-
-            // Mediterranean Sea (West of Tel Aviv coastline)
-            const seaGeo = new THREE.PlaneGeometry(2400, 3200);
-            const seaMat = new THREE.MeshStandardMaterial({
-                color: 0x6aa6c8,
-                roughness: 0.22,
-                metalness: 0.1,
-                transparent: true,
-                opacity: 0.92
-            });
-            const sea = new THREE.Mesh(seaGeo, seaMat);
-            sea.rotation.x = -Math.PI / 2;
-            // Positioned west of the coastline (angle slight NE-SW tilt like real Tel Aviv shore)
-            const coastOrigin = projectCoord(34.763, 32.075);
-            sea.position.set(coastOrigin.x - 1200, 0.1, 0);
-            sea.rotation.z = -0.18; // Match real Tel Aviv shoreline orientation
-            sea.receiveShadow = true;
-            scene.add(sea);
-
-            // Sandy beach strip along the coastline
-            const beachGeo = new THREE.PlaneGeometry(24, 3200);
-            const beachMat = new THREE.MeshStandardMaterial({ color: 0xe8d6b3, roughness: 1.0 });
-            const beach = new THREE.Mesh(beachGeo, beachMat);
-            beach.rotation.x = -Math.PI / 2;
-            beach.position.set(coastOrigin.x + 8, 0.09, 0);
-            beach.rotation.z = -0.18;
-            beach.receiveShadow = true;
-            scene.add(beach);
-        }
-
-        // Fallback architectural urban block inspired by Tel Aviv
-        function buildTelAvivDemoBuildings() {
-            clearBuildingsGroup();
-
-            // Building Materials (Architectural warm limestone/sandstone palette)
-            const matLow = new THREE.MeshStandardMaterial({ color: 0xefe6d8, roughness: 0.88, metalness: 0.04 });
-            const matMid = new THREE.MeshStandardMaterial({ color: 0xe2d5c1, roughness: 0.84, metalness: 0.06 });
-            const matTower = new THREE.MeshStandardMaterial({ color: 0xc8d3dc, roughness: 0.48, metalness: 0.22 });
-
-            // Representative TLV buildings [x, z, width, depth, height, type]
-            const buildings = [
-                // West side - Bauhaus low/mid rise + one tower
-                [-32, -75, 22, 18, 16, 'low'],
-                [-34, -18, 24, 30, 14, 'low'],
-                [-65, -20, 20, 26, 22, 'mid'],
-                [-32, 18, 22, 24, 18, 'mid'],
-                [-65, 20, 22, 22, 38, 'tower'],
-                [-34, 72, 24, 24, 15, 'low'],
-                [-68, 72, 20, 26, 26, 'mid'],
-                [-72, -72, 26, 22, 48, 'tower'],
-
-                // East side - Mixed density & High-rise towers
-                [32, -74, 22, 22, 58, 'tower'],
-                [66, -72, 24, 24, 28, 'mid'],
-                [34, -18, 24, 28, 20, 'mid'],
-                [68, -16, 22, 28, 14, 'low'],
-                [34, 18, 26, 24, 44, 'tower'],
-                [68, 20, 20, 22, 18, 'low'],
-                [32, 74, 22, 24, 16, 'low'],
-                [66, 74, 24, 24, 34, 'tower']
-            ];
-
-            buildings.forEach(([x, z, w, d, h, type]) => {
-                const geo = new THREE.BoxGeometry(w, h, d);
-                const mat = type === 'tower' ? matTower : (type === 'mid' ? matMid : matLow);
-                const mesh = new THREE.Mesh(geo, mat);
-                mesh.position.set(x, h / 2, z);
-                mesh.castShadow = true;
-                mesh.receiveShadow = true;
-                buildingsGroup.add(mesh);
-
-                // Crisp architectural edge lines
-                const edges = new THREE.EdgesGeometry(geo);
-                const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 }));
-                mesh.add(line);
-            });
-
-            // Tree Canopies along the boulevard and sidewalks
-            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7c6f64, roughness: 0.9 });
-            const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d7c59, roughness: 0.85 });
-
-            const addTree = (x, z, scale = 1) => {
-                const group = new THREE.Group();
-                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45 * scale, 0.65 * scale, 4.5 * scale, 7), trunkMat);
-                trunk.position.y = 2.25 * scale;
-                trunk.castShadow = true;
-                trunk.receiveShadow = true;
-
-                const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(3.8 * scale, 1), leafMat);
-                crown.position.y = 6.2 * scale;
-                crown.castShadow = true;
-                crown.receiveShadow = true;
-
-                group.add(trunk, crown);
-                group.position.set(x, 0, z);
-                buildingsGroup.add(group);
+        // Load Esri World Imagery aerial tiles (zoom 16)
+        function loadAerialImagery() {
+            if (aerialLoaded) return;
+            aerialLoaded = true;
+            const z = 16;
+            const latLngToTile = (lat, lng, zoom) => {
+                const x = Math.floor((lng + 180) / 360 * Math.pow(2, zoom));
+                const y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, zoom));
+                return { x, y };
+            };
+            const tileToLng = (x, zoom) => x / Math.pow(2, zoom) * 360 - 180;
+            const tileToLat = (y, zoom) => {
+                const n = Math.PI - 2 * Math.PI * y / Math.pow(2, zoom);
+                return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
             };
 
-            // Populate boulevard trees
-            for (let z = -95; z <= 95; z += 18) {
-                if (Math.abs(z - 45) < 10 || Math.abs(z + 45) < 10) continue;
-                addTree(-2.2, z, 0.95 + Math.random() * 0.25);
-                addTree(2.2, z + 6, 0.9 + Math.random() * 0.3);
+            const centerTile = latLngToTile(32.0753, 34.7818, z);
+            const loader = new THREE.TextureLoader();
+            loader.crossOrigin = 'anonymous';
+            const radius = 5;
+
+            for (let dx = -radius; dx <= radius; dx++) {
+                for (let dy = -radius; dy <= radius; dy++) {
+                    const tx = centerTile.x + dx;
+                    const ty = centerTile.y + dy;
+                    const pMin = projectCoord(tileToLng(tx, z), tileToLat(ty, z));
+                    const pMax = projectCoord(tileToLng(tx + 1, z), tileToLat(ty + 1, z));
+                    const w = Math.abs(pMax.x - pMin.x);
+                    const h = Math.abs(pMax.z - pMin.z);
+                    const cx = (pMin.x + pMax.x) / 2;
+                    const cz = (pMin.z + pMax.z) / 2;
+                    const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`;
+                    loader.load(url, tex => {
+                        tex.minFilter = THREE.LinearFilter;
+                        const tileMesh = new THREE.Mesh(
+                            new THREE.PlaneGeometry(w + 0.2, h + 0.2),
+                            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
+                        );
+                        tileMesh.rotation.x = -Math.PI / 2;
+                        tileMesh.position.set(cx, 0.04, cz);
+                        tileMesh.receiveShadow = true;
+                        aerialGroup.add(tileMesh);
+                    });
+                }
             }
-            // Sidewalk accent trees
-            const accentTrees = [[-16, -28], [-16, 26], [16, -22], [16, 28], [-50, -56], [50, -56], [-50, 56], [50, 56]];
-            accentTrees.forEach(([x, z]) => addTree(x, z, 0.85));
         }
 
-        // Update Sun Position using SunCalc based on current Date & Minutes
+        // Update sun angle, lighting mood & heat-load badge
         function updateSunPosition() {
             const [year, month, day] = state.dateStr.split('-').map(Number);
             const hours = Math.floor(state.minutes / 60);
             const mins = state.minutes % 60;
+            const dateObj = new Date(year, month - 1, day, hours, mins, 0);
 
-            // Create Date object (Israel Standard/Daylight handled locally by browser offset)
-            const currentDate = new Date(year, month - 1, day, hours, mins, 0);
+            displayTime.textContent = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 
-            // Format time UI
-            const hh = String(hours).padStart(2, '0');
-            const mm = String(mins).padStart(2, '0');
-            displayTime.textContent = `${hh}:${mm}`;
+            const sunPos = SunCalc.getPosition(dateObj, TLV_LAT, TLV_LNG);
+            const altitudeDeg = sunPos.altitude * 180 / Math.PI;
+            const azimuthDeg = (sunPos.azimuth * 180 / Math.PI + 180) % 360;
 
-            // Calculate sun position via SunCalc
-            const sunPos = SunCalc.getPosition(currentDate, TLV_LAT, TLV_LNG);
-            const altitudeDeg = (sunPos.altitude * 180) / Math.PI;
-            // SunCalc azimuth is from South, clockwise. Convert to standard North=0° compass azimuth
-            let azimuthDeg = ((sunPos.azimuth * 180) / Math.PI + 180) % 360;
-
-            readoutElevation.innerHTML = `גובה שמש: <b>${Math.max(0, altitudeDeg).toFixed(1)}°</b>`;
+            readoutElevation.innerHTML = `גובה שמש: <b>${altitudeDeg.toFixed(1)}°</b>`;
             readoutAzimuth.innerHTML = `אזימוט: <b>${azimuthDeg.toFixed(0)}°</b>`;
 
-            // Map solar coordinates to 3D space (North = -Z, East = +X, South = +Z, West = -X)
-            const radius = 550;
-            const phi = sunPos.altitude;
-            const az = sunPos.azimuth;
+            const radius = 520;
+            const sx = -radius * Math.cos(sunPos.altitude) * Math.sin(sunPos.azimuth);
+            const sy = radius * Math.sin(sunPos.altitude);
+            const sz = radius * Math.cos(sunPos.altitude) * Math.cos(sunPos.azimuth);
 
-            // Standard spherical projection aligned with compass
-            const x = -radius * Math.cos(phi) * Math.sin(az);
-            const y = radius * Math.sin(phi);
-            const z = radius * Math.cos(phi) * Math.cos(az);
+            sunLight.position.set(sx, Math.max(sy, 10), sz);
+            sunSphere.position.set(sx, Math.max(sy, -40), sz);
 
-            sunLight.position.set(x, Math.max(y, 1), z);
-            sunSphere.position.set(x, Math.max(y, -20), z);
-            sunSphere.visible = phi > 0;
-
-            // Adjust lighting mood & sky color based on altitude
             if (altitudeDeg <= -2) {
-                // Night
                 scene.background.set('#1e293b');
                 sunLight.intensity = 0;
-                hemiLight.intensity = 0.28;
+                hemiLight.intensity = 0.25;
                 displaySunState.textContent = 'לילה (ללא צל שמש)';
-                displaySunState.className = 'text-[11px] font-medium text-indigo-500 mt-0.5';
+                displaySunState.className = 'text-[11px] font-semibold text-indigo-600 mt-0.5';
+                heatLoadBadge.textContent = 'ללא קרינה';
+                heatLoadBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200';
             } else if (altitudeDeg < 14) {
-                // Sunrise / Sunset (Golden hour)
                 scene.background.set('#e8dcd0');
-                sunLight.color.set('#ffcf96');
-                sunLight.intensity = Math.max(0.3, (altitudeDeg / 14) * 1.15);
-                hemiLight.intensity = 0.45;
+                sunLight.color.set('#ffc57a');
+                sunLight.intensity = Math.max(0.35, (altitudeDeg / 14) * 1.45);
+                hemiLight.intensity = 0.36;
                 displaySunState.textContent = 'שעת הזהב (צללים ארוכים)';
-                displaySunState.className = 'text-[11px] font-medium text-orange-600 mt-0.5';
-            } else {
-                // Daylight
-                scene.background.set('#dfe6ed');
-                sunLight.color.set('#fff6e5');
-                sunLight.intensity = 1.55;
-                hemiLight.intensity = 0.45;
+                displaySunState.className = 'text-[11px] font-semibold text-orange-600 mt-0.5';
+                heatLoadBadge.textContent = 'זמן מומלץ להליכה';
+                heatLoadBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+            } else if (altitudeDeg > 55) {
+                scene.background.set('#dce5ee');
+                sunLight.color.set('#ffe7b8');
+                sunLight.intensity = 1.9;
+                hemiLight.intensity = 0.34;
                 displaySunState.textContent = 'אור יום מלא';
-                displaySunState.className = 'text-[11px] font-medium text-amber-600 mt-0.5';
+                displaySunState.className = 'text-[11px] font-semibold text-amber-700 mt-0.5';
+                heatLoadBadge.textContent = 'שיא הקרינה • מומלץ צל';
+                heatLoadBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+            } else {
+                scene.background.set('#dce5ee');
+                sunLight.color.set('#ffe7b8');
+                sunLight.intensity = 1.75;
+                hemiLight.intensity = 0.35;
+                displaySunState.textContent = 'אור יום מלא';
+                displaySunState.className = 'text-[11px] font-semibold text-amber-700 mt-0.5';
+                heatLoadBadge.textContent = 'קרינה בינונית';
+                heatLoadBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
             }
         }
 
-        // Smooth camera transition helper
-        function transitionCamera(pos, target) {
-            cameraTargetPos = pos.clone();
-            controlsTargetPos = target.clone();
-            state.isTransitioningCamera = true;
+        function updateQuickDateHighlight() {
+            document.querySelectorAll('.quick-date').forEach(btn => {
+                if (btn.dataset.date === state.dateStr) {
+                    btn.className = 'quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200/80 transition-colors';
+                } else {
+                    btn.className = 'quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200 hover:bg-amber-200/80 text-slate-800 transition-colors';
+                }
+            });
         }
 
+        // Compute hourly shade percentage (07:00–19:00) for any clicked point
+        function analyzePointShade(point) {
+            if (!probeMarker) {
+                const geo = new THREE.CylinderGeometry(0.8, 0.8, 18, 12);
+                const mat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, emissive: 0x3730a3, emissiveIntensity: 0.35 });
+                probeMarker = new THREE.Mesh(geo, mat);
+                scene.add(probeMarker);
+            }
+            probeMarker.position.set(point.x, 9, point.z);
+
+            const [year, month, day] = state.dateStr.split('-').map(Number);
+            let shadedCount = 0;
+            const totalSamples = 25;
+            const sunRay = new THREE.Raycaster();
+            const origin = new THREE.Vector3(point.x, 1.5, point.z);
+
+            for (let i = 0; i < totalSamples; i++) {
+                const minsTotal = 420 + i * 30;
+                const d = new Date(year, month - 1, day, Math.floor(minsTotal / 60), minsTotal % 60, 0);
+                const sunPos = SunCalc.getPosition(d, TLV_LAT, TLV_LNG);
+                if (sunPos.altitude <= 0) {
+                    shadedCount++;
+                    continue;
+                }
+                const dir = new THREE.Vector3(
+                    -Math.cos(sunPos.altitude) * Math.sin(sunPos.azimuth),
+                    Math.sin(sunPos.altitude),
+                    Math.cos(sunPos.altitude) * Math.cos(sunPos.azimuth)
+                ).normalize();
+                sunRay.set(origin, dir);
+                if (sunRay.intersectObjects(buildingsGroup.children, true).length > 0) shadedCount++;
+            }
+
+            const pct = Math.round((shadedCount / totalSamples) * 100);
+            // Color scale: 0% shade (full sun) -> red (hsl 0), 100% shade -> blue (hsl 220)
+            const hue = Math.round((pct / 100) * 220);
+            const scoreColor = `hsl(${hue}, 82%, 48%)`;
+
+            shadeScorePct.textContent = `${pct}%`;
+            shadeScorePct.style.color = scoreColor;
+            shadeScoreBar.style.width = `${pct}%`;
+            shadeScoreBar.style.backgroundColor = scoreColor;
+            probeMarker.material.color.set(scoreColor);
+            probeMarker.material.emissive.set(scoreColor);
+
+            shadeScoreTip.textContent = pct >= 60
+                ? 'אזור מוצל ונעים לישיבה ולהליכה ברוב שעות היום.'
+                : pct >= 30
+                ? 'הצללה חלקית — שילוב של שמש וצל לאורך היום.'
+                : 'אזור חשוף לשמש ישירה ברוב שעות היום — מומלץ להימנע בצהריים.';
+            shadeResultCard.classList.remove('hidden');
+        }
+
+        // Bind UI events
         function setupUIEvents() {
-            // Time Slider
-            timeSlider.addEventListener('input', (e) => {
+            datePicker.addEventListener('change', e => {
+                state.dateStr = e.target.value;
+                updateQuickDateHighlight();
+                updateSunPosition();
+            });
+
+            timeSlider.addEventListener('input', e => {
                 state.minutes = parseInt(e.target.value, 10);
                 updateSunPosition();
             });
 
-            // Date Picker
-            datePicker.addEventListener('change', (e) => {
-                if (e.target.value) {
-                    state.dateStr = e.target.value;
-                    updateQuickDateHighlight();
-                    updateSunPosition();
-                }
-            });
-
-            // Quick date buttons
             document.querySelectorAll('.quick-date').forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.dateStr = btn.dataset.date;
@@ -938,276 +956,186 @@
                 });
             });
 
-            // Play / Pause animation
+            document.querySelectorAll('.quick-time').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.minutes = parseInt(btn.dataset.minutes, 10);
+                    timeSlider.value = state.minutes;
+                    updateSunPosition();
+                });
+            });
+
+            btnNow.addEventListener('click', () => {
+                const now = new Date();
+                state.dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                datePicker.value = state.dateStr;
+                state.minutes = now.getHours() * 60 + now.getMinutes();
+                timeSlider.value = state.minutes;
+                updateQuickDateHighlight();
+                updateSunPosition();
+            });
+
             btnPlay.addEventListener('click', () => {
                 state.isPlaying = !state.isPlaying;
                 playIcon.className = state.isPlaying ? 'fa-solid fa-pause text-sm' : 'fa-solid fa-play text-sm ml-0.5';
             });
 
-            // 2D / 3D Mode Switch
-            btn2D.addEventListener('click', () => {
+            btn2d.addEventListener('click', () => {
                 state.mode = '2d';
-                btn2D.className = 'min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-slate-800 shadow-sm';
-                btn3D.className = 'min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-white/70';
-                transitionCamera(new THREE.Vector3(0, 230, 0.1), new THREE.Vector3(0, 0, 0));
+                btn2d.className = 'min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition-all';
+                btn3d.className = 'min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+                cameraTargetPos = new THREE.Vector3(controls.target.x, 340, controls.target.z + 1);
+                controlsTargetPos = controls.target.clone();
+                state.isTransitioningCamera = true;
             });
 
-            btn3D.addEventListener('click', () => {
+            btn3d.addEventListener('click', () => {
                 state.mode = '3d';
-                btn3D.className = 'min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-bold transition-all bg-white text-slate-800 shadow-sm';
-                btn2D.className = 'min-w-[44px] min-h-[38px] px-3.5 rounded-full text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:bg-white/70';
-                transitionCamera(new THREE.Vector3(110, 125, 130), new THREE.Vector3(0, 0, 0));
+                btn3d.className = 'min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition-all';
+                btn2d.className = 'min-w-[44px] min-h-[34px] px-3 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+                cameraTargetPos = new THREE.Vector3(controls.target.x + 160, 170, controls.target.z + 210);
+                controlsTargetPos = controls.target.clone();
+                state.isTransitioningCamera = true;
             });
 
-            // Shadow Toggle
-            btnShadowToggle.addEventListener('click', () => {
+            btnShadow.addEventListener('click', () => {
                 state.shadowsEnabled = !state.shadowsEnabled;
                 renderer.shadowMap.enabled = state.shadowsEnabled;
                 sunLight.castShadow = state.shadowsEnabled;
-                // Force shader shadow update
-                scene.traverse(obj => {
-                    if (obj.material) obj.material.needsUpdate = true;
-                });
-                // Update cube icon shadow & shading
-                cubeShadowShape.style.opacity = state.shadowsEnabled ? '1' : '0';
-                cubeRightFace.setAttribute('fill', state.shadowsEnabled ? '#94a3b8' : '#e2e8f0');
+                cubeGroundShadow.style.display = state.shadowsEnabled ? 'block' : 'none';
+                cubeRightFace.setAttribute('fill', state.shadowsEnabled ? '#64748b' : '#fef3c7');
                 shadowLabel.textContent = state.shadowsEnabled ? 'צל פעיל' : 'צל כבוי';
             });
 
-            // Reset North / View
-            btnResetView.addEventListener('click', () => {
-                if (state.mode === '2d') {
-                    transitionCamera(new THREE.Vector3(0, 230, 0.1), new THREE.Vector3(0, 0, 0));
-                } else {
-                    transitionCamera(new THREE.Vector3(0, 130, 160), new THREE.Vector3(0, 0, 0));
-                }
+            btnNorth.addEventListener('click', () => {
+                cameraTargetPos = new THREE.Vector3(0, 170, 240);
+                controlsTargetPos = new THREE.Vector3(0, 0, 0);
+                state.isTransitioningCamera = true;
             });
 
-            // Aerial / Satellite Imagery Toggle
-            btnAerialToggle.addEventListener('click', () => {
+            btnAerial.addEventListener('click', () => {
                 state.aerialEnabled = !state.aerialEnabled;
-                if (state.aerialEnabled && !aerialLoaded) {
-                    loadAerialImagery();
-                }
-                aerialGroup.visible = state.aerialEnabled;
-                // Hide vector roads/parks layer when aerial imagery is active for a clean look
-                mapDataGroup.visible = !state.aerialEnabled;
-
                 if (state.aerialEnabled) {
-                    btnAerialToggle.classList.add('ring-2', 'ring-amber-400', 'bg-white');
-                    aerialIcon.className = 'w-5 h-5 text-amber-500 transition-colors duration-200';
-                    aerialLabel.textContent = 'מפה נקייה';
+                    loadAerialImagery();
+                    aerialGroup.visible = true;
+                    mapDataGroup.visible = false;
+                    aerialLabel.textContent = 'מפה רגילה';
+                    layersIconSvg.querySelectorAll('path').forEach(p => p.setAttribute('stroke', '#d97706'));
                 } else {
-                    btnAerialToggle.classList.remove('ring-2', 'ring-amber-400', 'bg-white');
-                    aerialIcon.className = 'w-5 h-5 text-slate-600 transition-colors duration-200';
+                    aerialGroup.visible = false;
+                    mapDataGroup.visible = true;
                     aerialLabel.textContent = 'תצלום אוויר';
+                    layersIconSvg.querySelectorAll('path').forEach(p => p.setAttribute('stroke', '#334155'));
                 }
             });
 
-            // Legend Toggle
+            btnShadeProbe.addEventListener('click', () => {
+                state.probeActive = !state.probeActive;
+                if (state.probeActive) {
+                    btnShadeProbe.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+                    renderer.domElement.style.cursor = 'crosshair';
+                } else {
+                    btnShadeProbe.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50');
+                    renderer.domElement.style.cursor = 'default';
+                }
+            });
+
+            btnCloseProbe.addEventListener('click', () => shadeResultCard.classList.add('hidden'));
+
+            renderer.domElement.addEventListener('click', e => {
+                if (!state.probeActive) return;
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+                const hitPoint = new THREE.Vector3();
+                if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
+                    analyzePointShade(hitPoint);
+                }
+            });
+
             btnToggleLegend.addEventListener('click', () => {
-                legendPanel.classList.toggle('hidden');
+                legendPanel.classList.remove('hidden');
+                btnToggleLegend.classList.add('hidden');
             });
             btnCloseLegend.addEventListener('click', () => {
                 legendPanel.classList.add('hidden');
+                btnToggleLegend.classList.remove('hidden');
             });
 
-            // Reload GIS button
-            btnReloadGis.addEventListener('click', () => {
-                loadTelAvivGISBuildings();
-            });
+            btnReloadGis.addEventListener('click', loadTelAvivGISBuildings);
 
-            // Address Search
-            searchForm.addEventListener('submit', (e) => {
+            // Address Search via Nominatim
+            searchForm.addEventListener('submit', async e => {
                 e.preventDefault();
-                searchAddress(searchInput.value.trim());
+                const q = searchInput.value.trim();
+                if (!q) return;
+                searchFeedback.classList.add('hidden');
+                try {
+                    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ', תל אביב')}`;
+                    const res = await fetch(url);
+                    const results = await res.json();
+                    if (results && results.length > 0) {
+                        const lat = parseFloat(results[0].lat);
+                        const lng = parseFloat(results[0].lon);
+                        const p = projectCoord(lng, lat);
+                        if (!searchMarker) {
+                            const pin = new THREE.Mesh(
+                                new THREE.ConeGeometry(3.2, 10, 16),
+                                new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.4 })
+                            );
+                            pin.rotation.x = Math.PI;
+                            searchMarker = pin;
+                            scene.add(searchMarker);
+                        }
+                        searchMarker.position.set(p.x, 18, p.z);
+                        cameraTargetPos = new THREE.Vector3(p.x + 80, 95, p.z + 100);
+                        controlsTargetPos = new THREE.Vector3(p.x, 0, p.z);
+                        state.isTransitioningCamera = true;
+                    } else {
+                        searchFeedback.textContent = 'הכתובת לא נמצאה';
+                        searchFeedback.classList.remove('hidden');
+                    }
+                } catch {
+                    searchFeedback.textContent = 'שגיאה בחיפוש הכתובת';
+                    searchFeedback.classList.remove('hidden');
+                }
             });
 
-            // Cancel camera transition if user manually drags/zooms
             controls.addEventListener('start', () => {
                 state.isTransitioningCamera = false;
             });
         }
 
-        // Geocode address using Nominatim API restricted to Tel Aviv-Yafo
-        async function searchAddress(query) {
-            if (!query) return;
-            searchFeedback.classList.remove('hidden', 'text-rose-600', 'text-emerald-700');
-            searchFeedback.classList.add('text-slate-600');
-            searchFeedback.textContent = 'מחפש כתובת...';
-
-            try {
-                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=il&q=${encodeURIComponent(query + ' תל אביב')}`;
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Network error');
-                const results = await res.json();
-
-                if (!results || results.length === 0) {
-                    searchFeedback.classList.remove('text-slate-600');
-                    searchFeedback.classList.add('text-rose-600');
-                    searchFeedback.textContent = 'הכתובת לא נמצאה בתל אביב';
-                    return;
-                }
-
-                const { lat, lon, display_name } = results[0];
-                const p = projectCoord(parseFloat(lon), parseFloat(lat));
-
-                // Create or move search marker pin
-                if (!searchMarker) {
-                    const group = new THREE.Group();
-                    const pinHead = new THREE.Mesh(
-                        new THREE.SphereGeometry(2.6, 16, 16),
-                        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.35 })
-                    );
-                    pinHead.position.y = 14;
-                    const pinStick = new THREE.Mesh(
-                        new THREE.CylinderGeometry(0.35, 0.35, 14, 8),
-                        new THREE.MeshStandardMaterial({ color: 0x334155 })
-                    );
-                    pinStick.position.y = 7;
-                    group.add(pinStick, pinHead);
-                    searchMarker = group;
-                    scene.add(searchMarker);
-                }
-                searchMarker.position.set(p.x, 0, p.z);
-
-                // Smoothly fly camera to the found location
-                const target = new THREE.Vector3(p.x, 0, p.z);
-                const offset = state.mode === '2d'
-                    ? new THREE.Vector3(p.x, 140, p.z + 0.1)
-                    : new THREE.Vector3(p.x + 65, 75, p.z + 85);
-                transitionCamera(offset, target);
-
-                const shortName = display_name.split(',')[0];
-                searchFeedback.classList.remove('text-slate-600');
-                searchFeedback.classList.add('text-emerald-700');
-                searchFeedback.textContent = `נמצא: ${shortName}`;
-            } catch (err) {
-                console.warn('Address search failed:', err);
-                searchFeedback.classList.remove('text-slate-600');
-                searchFeedback.classList.add('text-rose-600');
-                searchFeedback.textContent = 'שגיאה בחיפוש הכתובת';
-            }
-        }
-
-        // Convert Web Mercator tile coordinates (zoom, x, y) back to WGS84 (lng, lat)
-        function tile2lng(x, z) {
-            return (x / Math.pow(2, z)) * 360 - 180;
-        }
-        function tile2lat(y, z) {
-            const n = Math.PI - (2 * Math.PI * y) / Math.pow(2, z);
-            return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
-        }
-        function lng2tile(lng, z) {
-            return Math.floor(((lng + 180) / 360) * Math.pow(2, z));
-        }
-        function lat2tile(lat, z) {
-            return Math.floor(((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2) * Math.pow(2, z));
-        }
-
-        // Load real Esri World Imagery satellite tiles aligned to Tel Aviv-Yafo coordinates
-        function loadAerialImagery() {
-            aerialLoaded = true;
-            // Higher zoom level (16 instead of 14) gives 16x sharper pixel resolution per area
-            const zoom = 16;
-            const minLng = 34.745, maxLng = 34.805;
-            const minLat = 32.045, maxLat = 32.105;
-
-            const xMin = lng2tile(minLng, zoom);
-            const xMax = lng2tile(maxLng, zoom);
-            const yMin = lat2tile(maxLat, zoom);
-            const yMax = lat2tile(minLat, zoom);
-
-            const loader = new THREE.TextureLoader();
-            loader.setCrossOrigin('anonymous');
-
-            for (let x = xMin; x <= xMax; x++) {
-                for (let y = yMin; y <= yMax; y++) {
-                    const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${y}/${x}`;
-                    const west = tile2lng(x, zoom);
-                    const east = tile2lng(x + 1, zoom);
-                    const north = tile2lat(y, zoom);
-                    const south = tile2lat(y + 1, zoom);
-
-                    const pNW = projectCoord(west, north);
-                    const pSE = projectCoord(east, south);
-                    const width = Math.abs(pSE.x - pNW.x);
-                    const depth = Math.abs(pSE.z - pNW.z);
-                    const centerX = (pNW.x + pSE.x) / 2;
-                    const centerZ = (pNW.z + pSE.z) / 2;
-
-                    loader.load(url, (texture) => {
-                        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-                        texture.minFilter = THREE.LinearMipmapLinearFilter;
-                        texture.magFilter = THREE.LinearFilter;
-                        texture.needsUpdate = true;
-                        const geo = new THREE.PlaneGeometry(width, depth);
-                        const mat = new THREE.MeshStandardMaterial({
-                            map: texture,
-                            roughness: 0.9,
-                            metalness: 0.0
-                        });
-                        const tileMesh = new THREE.Mesh(geo, mat);
-                        tileMesh.rotation.x = -Math.PI / 2;
-                        tileMesh.position.set(centerX, 0.16, centerZ);
-                        tileMesh.receiveShadow = true;
-                        aerialGroup.add(tileMesh);
-                    });
-                }
-            }
-        }
-
-        function updateQuickDateHighlight() {
-            document.querySelectorAll('.quick-date').forEach(btn => {
-                if (btn.dataset.date === state.dateStr) {
-                    btn.className = 'quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-100 text-amber-800 border border-amber-300/70 hover:bg-amber-200/80 transition-colors';
-                } else {
-                    btn.className = 'quick-date px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-200/70 hover:bg-amber-200/80 text-slate-700 transition-colors';
-                }
-            });
-        }
-
-        function onWindowResize() {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        // Main Animation Loop
+        // Main animation loop
         function animate() {
             requestAnimationFrame(animate);
 
-            // Auto-advance time when playing
             if (state.isPlaying) {
                 state.minutes = (state.minutes + 2) % 1440;
                 timeSlider.value = state.minutes;
                 updateSunPosition();
             }
 
-            // Smooth camera transition
             if (state.isTransitioningCamera && cameraTargetPos && controlsTargetPos) {
                 camera.position.lerp(cameraTargetPos, 0.08);
                 controls.target.lerp(controlsTargetPos, 0.08);
-                if (camera.position.distanceTo(cameraTargetPos) < 0.8) {
+                if (camera.position.distanceTo(cameraTargetPos) < 1) {
                     state.isTransitioningCamera = false;
                 }
             }
 
-            controls.update();
-
-            // Update North Compass Arrow rotation based on camera azimuth
-            const camAngle = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
-            compassArrow.style.transform = `rotate(${(camAngle * 180) / Math.PI}deg)`;
-
-            // Update approximate dynamic scale bar text
             const dist = camera.position.distanceTo(controls.target);
-            const approxScale = Math.round((dist / 150) * 1250 / 50) * 50;
-            scaleBarLabel.textContent = `1:${Math.max(250, approxScale)}`;
+            const approxScale = Math.round((dist / 120) * 1000 / 50) * 50;
+            scaleLabel.textContent = `1:${Math.max(250, approxScale)}`;
 
+            const azimuth = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+            compassIcon.style.transform = `rotate(${azimuth}rad)`;
+
+            controls.update();
             renderer.render(scene, camera);
         }
 
-        // Start on window load
         window.onload = function () {
             initScene();
             animate();

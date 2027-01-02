@@ -1,50 +1,59 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>TLV Sun & Shadow Explorer</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TLV Sun & Shadow Explorer - תל אביב-יפו</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Heebo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body {
-            margin: 0; padding: 0; width: 100%; height: 100%;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            font-family: 'Assistant', 'Inter', system-ui, -apple-system, sans-serif;
-            background: #d5cdc0;
-            user-select: none;
+            font-family: 'Heebo', 'Inter', sans-serif;
+            background-color: #d5cdc0;
+            -webkit-tap-highlight-color: transparent;
             touch-action: none;
         }
         #canvas-container {
-            position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
         }
-        canvas { display: block; width: 100% !important; height: 100% !important; }
         .glass-panel {
             background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.75);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
         }
         .glass-pill {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.90);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
         }
-        /* Sun Slider Styling */
+        /* Custom Sun Slider */
         input[type="range"].sun-slider {
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
             height: 8px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #1e293b 0%, #f59e0b 26%, #fbbf24 50%, #f97316 74%, #1e293b 100%);
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #1e293b 0%, #f59e0b 25%, #fde047 50%, #f97316 75%, #1e293b 100%);
             outline: none;
             cursor: pointer;
         }
@@ -54,515 +63,357 @@
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 70%, #d97706 100%);
+            background: radial-gradient(circle, #fef08a 20%, #f59e0b 75%, #ea580c 100%);
             border: 3px solid #ffffff;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25);
-            cursor: grab;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.8), 0 2px 6px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
         }
         input[type="range"].sun-slider::-moz-range-thumb {
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 70%, #d97706 100%);
+            background: radial-gradient(circle, #fef08a 20%, #f59e0b 75%, #ea580c 100%);
             border: 3px solid #ffffff;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.65), 0 2px 6px rgba(0, 0, 0, 0.25);
-            cursor: grab;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.8), 0 2px 6px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .ui-element {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .ui-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: scale(0.96);
+        }
     </style>
 </head>
-<body class="text-slate-800">
+<body class="select-none text-slate-800">
 
-    <!-- 3D WebGL Viewport -->
+    <!-- 3D Canvas Container -->
     <div id="canvas-container"></div>
 
-    <!-- Floating Landmarks Layer -->
-    <div id="landmarks-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
-
-    <!-- Top Right Header & Address Search -->
-    <div id="ui-top-right" class="fixed top-2.5 right-2.5 sm:top-4 sm:right-4 z-20 flex flex-col gap-2 max-w-[240px] sm:max-w-[320px] w-[calc(100vw-84px)] transition-opacity duration-200">
-        <div class="glass-panel rounded-2xl sm:rounded-3xl p-2.5 sm:p-4">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight">TLV Sun &amp; Shadow</h1>
-                    <p class="text-[10px] sm:text-xs text-slate-600 font-medium">הדמיית אור וצל • תל אביב-יפו</p>
-                </div>
-                <!-- Sun Badge -->
-                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md shrink-0">
-                    <svg class="w-4 h-4 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="12" cy="12" r="4.5" />
-                        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" />
-                    </svg>
-                </div>
+    <!-- Top Right: Title & Search Card -->
+    <div id="top-right-panel" class="ui-element fixed top-3 right-3 sm:top-5 sm:right-5 z-20 w-[calc(100vw-84px)] max-w-[330px] glass-panel rounded-3xl p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">TLV Sun & Shadow</h1>
+                <p class="text-[11px] sm:text-xs text-slate-600 font-medium">הדמיית אור וצל • תל אביב-יפו</p>
             </div>
-
-            <!-- Sun Angles & UV/Heat Indicator -->
-            <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-xs font-semibold text-slate-700 border-t border-slate-200/80 pt-1.5 sm:pt-2">
-                <span>גובה שמש: <strong id="sun-alt" class="text-slate-900">0°</strong></span>
-                <span>אזימוט: <strong id="sun-az" class="text-slate-900">0°</strong></span>
-                <span id="heat-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 mr-auto">שיא קרינה</span>
+            <!-- Sun Emblem -->
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 flex items-center justify-center shadow-md shadow-amber-400/40 shrink-0">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="4" fill="currentColor" />
+                    <line x1="12" y1="2" x2="12" y2="5" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                    <line x1="4.93" y1="4.93" x2="7.05" y2="7.05" />
+                    <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+                    <line x1="2" y1="12" x2="5" y2="12" />
+                    <line x1="19" y1="12" x2="22" y2="12" />
+                    <line x1="4.93" y1="19.07" x2="7.05" y2="16.95" />
+                    <line x1="16.95" y1="7.05" x2="19.07" y2="4.93" />
+                </svg>
             </div>
+        </div>
 
-            <!-- Address Search (onsubmit preventDefault safeguard) -->
-            <form id="search-form" onsubmit="return false;" class="mt-2 flex items-center gap-1.5 bg-white/90 border border-slate-200 rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5 shadow-inner">
-                <input
-                    id="search-input"
-                    type="text"
-                    placeholder="חפש כתובת בתל אביב..."
-                    class="w-full bg-transparent text-[11px] sm:text-xs text-slate-800 placeholder-slate-500 outline-none"
-                />
-                <button type="submit" aria-label="חפש כתובת" class="text-amber-600 hover:text-amber-700 p-0.5 shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                </button>
-            </form>
-            <div id="search-status" class="hidden text-[10px] sm:text-[11px] text-slate-600 mt-1 px-1"></div>
+        <!-- Address Search -->
+        <form id="search-form" onsubmit="return false;" class="mt-3 flex items-center gap-1.5 bg-white/90 rounded-full border border-slate-200 px-3 py-1.5 shadow-inner">
+            <input id="search-input" type="text" placeholder="חפש כתובת בתל אביב..." class="flex-1 bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none min-w-0" />
+            <button id="search-btn" type="submit" class="p-1 rounded-full text-amber-600 hover:bg-amber-50 transition-colors" title="חפש">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="20" y1="20" x2="16.5" y2="16.5" />
+                </svg>
+            </button>
+        </form>
+        <div id="search-status" class="hidden mt-1.5 text-[11px] font-medium px-1"></div>
+
+        <!-- Solar Stats -->
+        <div class="mt-2.5 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-700 bg-slate-100/70 rounded-xl px-2.5 py-1.5">
+            <span>גובה שמש: <strong id="sun-alt" class="text-slate-900">0°</strong></span>
+            <span>אזימוט: <strong id="sun-azi" class="text-slate-900">0°</strong></span>
         </div>
     </div>
 
-    <!-- Top Left Controls -->
-    <div id="ui-top-left" class="fixed top-2.5 left-2.5 sm:top-4 sm:left-4 z-20 flex flex-col gap-1.5 sm:gap-2 transition-opacity duration-200">
-        <!-- Collapse / Expand Controls Button -->
-        <button id="btn-toggle-controls" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[40px] self-start" title="סגור / פתח כפתורים">
-            <svg id="toggle-controls-icon" class="w-4 h-4 text-slate-700 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top Left: Collapsible Controls Toolbar -->
+    <div id="left-controls-wrapper" class="ui-element fixed top-3 left-3 sm:top-5 sm:left-5 z-20 flex flex-col items-start gap-2">
+        <!-- Collapse Toggle -->
+        <button id="btn-toggle-toolbar" class="glass-pill rounded-full w-11 h-11 flex items-center justify-center text-slate-800 hover:bg-white transition-all" title="הצג / הסתר כלים">
+            <svg id="toolbar-chevron" class="w-5 h-5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="18 15 12 9 6 15"></polyline>
             </svg>
-            <span id="toggle-controls-label" class="hidden sm:inline text-[11px]">הסתר כלים</span>
         </button>
 
-        <div id="left-controls-list" class="flex flex-col gap-1.5 sm:gap-2 transition-all duration-200">
-            <!-- 2D / 3D Pill -->
-            <div class="glass-pill rounded-full p-1 flex items-center gap-0.5 sm:gap-1">
-                <button id="btn-2d" class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all text-slate-600 hover:text-slate-900 min-w-[38px] sm:min-w-[44px] min-h-[36px] sm:min-h-[38px]">2D</button>
-                <button id="btn-3d" class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all bg-slate-900 text-white shadow min-w-[38px] sm:min-w-[44px] min-h-[36px] sm:min-h-[38px]">3D</button>
+        <!-- Collapsible Tools List -->
+        <div id="left-controls" class="flex flex-col items-start gap-2">
+            <!-- 3D / 2D Toggle -->
+            <div class="glass-pill rounded-full p-1 flex items-center gap-1">
+                <button id="btn-3d" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-all min-h-[36px]">3D</button>
+                <button id="btn-2d" class="px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-white/70 transition-all min-h-[36px]">2D</button>
             </div>
 
-            <!-- Shadow Toggle (Cube with/without shadow) -->
-            <button id="btn-shadow" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[44px]" title="הדלקה וכיבוי צל">
-                <svg id="shadow-icon" class="w-5 h-5" viewBox="0 0 28 28" fill="none">
-                    <polygon id="cube-cast-shadow" points="14,22 25,22 20,26 9,26" fill="rgba(51,65,85,0.45)" />
-                    <polygon points="14,4 22,8.5 14,13 6,8.5" fill="#fef3c7" stroke="#475569" stroke-width="1.4" stroke-linejoin="round" />
-                    <polygon points="6,8.5 14,13 14,22 6,17.5" fill="#f8fafc" stroke="#475569" stroke-width="1.4" stroke-linejoin="round" />
-                    <polygon id="cube-right-face" points="14,13 22,8.5 22,17.5 14,22" fill="#64748b" stroke="#475569" stroke-width="1.4" stroke-linejoin="round" />
-                </svg>
-                <span id="shadow-label" class="hidden sm:inline">צל פעיל</span>
+            <!-- Shadow Toggle -->
+            <button id="btn-shadow" class="glass-pill rounded-full px-3 py-2 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]" title="הדלק / כבה צל">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500" id="shadow-dot"></span>
+                <span class="hidden sm:inline">צל פעיל</span>
             </button>
 
-            <!-- North Arrow Reset -->
-            <button id="btn-north" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[44px]" title="איפוס צפון">
-                <svg id="north-arrow-svg" class="w-5 h-5 transition-transform duration-150" viewBox="0 0 24 24" fill="none">
-                    <polygon points="12,2 16,12 12,10.5 8,12" fill="#ef4444" stroke="#b91c1c" stroke-width="0.6" stroke-linejoin="round" />
-                    <polygon points="12,22 16,12 12,13.5 8,12" fill="#475569" stroke="#334155" stroke-width="0.6" stroke-linejoin="round" />
-                    <circle cx="12" cy="12" r="1.4" fill="#ffffff" stroke="#334155" stroke-width="0.6" />
+            <!-- North Arrow -->
+            <button id="btn-north" class="glass-pill rounded-full px-3 py-2 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]" title="יישר לצפון">
+                <svg id="north-arrow-svg" class="w-5 h-5 transition-transform duration-150" viewBox="0 0 24 24">
+                    <polygon points="12,2 16,12 12,10 8,12" fill="#ef4444" />
+                    <polygon points="12,22 16,12 12,14 8,12" fill="#334155" />
                 </svg>
                 <span class="hidden sm:inline">צפון</span>
             </button>
 
-            <!-- Aerial / Map Layers Toggle -->
-            <button id="btn-aerial" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[44px]" title="תצלום אוויר / מפה רגילה">
-                <svg id="layers-icon" class="w-5 h-5 text-slate-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-                    <polygon points="12,3 21,8 12,13 3,8" fill="rgba(255,255,255,0.5)" />
-                    <polyline points="3,12 12,17 21,12" />
-                    <polyline points="3,16 12,21 21,16" />
-                </svg>
-                <span id="aerial-label" class="hidden sm:inline">תצלום אוויר</span>
-            </button>
+            <!-- Map Layers Menu (Regular / Aerial / Open Spaces) -->
+            <div class="relative">
+                <button id="btn-aerial" class="glass-pill rounded-full px-3 py-2 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]" title="בחירת שכבת מפה">
+                    <svg id="layers-icon" class="w-5 h-5 text-slate-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                        <polygon points="12,3 21,8 12,13 3,8" fill="rgba(255,255,255,0.6)" />
+                        <polyline points="3,12 12,17 21,12" />
+                        <polyline points="3,16 12,21 21,16" />
+                    </svg>
+                    <span id="aerial-label" class="hidden sm:inline">שכבות מפה</span>
+                </button>
+                <div id="layers-menu" class="hidden absolute top-0 left-full ml-2 glass-panel rounded-2xl p-1.5 flex flex-col gap-1 min-w-[140px] z-30">
+                    <button data-layer="map" class="layer-option-btn px-3 py-2 rounded-xl text-xs font-bold text-right bg-slate-900 text-white transition-colors">מפה רגילה</button>
+                    <button data-layer="aerial" class="layer-option-btn px-3 py-2 rounded-xl text-xs font-bold text-right text-slate-700 hover:bg-white transition-colors">תצלום אוויר</button>
+                    <button data-layer="open-spaces" class="layer-option-btn px-3 py-2 rounded-xl text-xs font-bold text-right text-emerald-700 hover:bg-emerald-50 transition-colors">שטחים פתוחים</button>
+                </div>
+            </div>
 
-            <!-- Shade Probe Tool -->
-            <button id="btn-shade-probe" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[44px]" title="בדיקת אחוזי שמש וצל בנקודה">
-                <svg class="w-5 h-5 shrink-0" viewBox="0 0 32 32" fill="none">
-                    <path d="M16 3v3M8.5 6.2l2 2M23.5 6.2l-2 2M5 13h3M24 13h3M11.2 4.3l1.1 2.4M20.8 4.3l-1.1 2.4" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M9 15.5a7 7 0 0 1 14 0H9z" fill="url(#sunGrad)" />
-                    <path d="M5 17h22a11 11 0 0 1-22 0z" fill="#4f4d6d" />
-                    <path d="M8 17v1.8M11 21.5l1.2-1.4M16 26v-1.8M21 21.5l-1.2-1.4M24 17v1.8" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
-                    <text x="16" y="24.2" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="800" font-family="Inter, sans-serif">%</text>
-                    <defs>
-                        <linearGradient id="sunGrad" x1="16" y1="8.5" x2="16" y2="15.5" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#fde047"/>
-                            <stop offset="1" stop-color="#f59e0b"/>
-                        </linearGradient>
-                    </defs>
+            <!-- Point Shade Probe Button (Custom Sun + % SVG) -->
+            <button id="btn-shade-probe" class="glass-pill rounded-full px-3 py-2 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]" title="בדיקת צל בנקודה">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 64">
+                    <g stroke="#eab308" stroke-width="3.5" stroke-linecap="round">
+                        <line x1="32" y1="5" x2="32" y2="12" />
+                        <line x1="14" y1="12" x2="19" y2="17" />
+                        <line x1="50" y1="12" x2="45" y2="17" />
+                        <line x1="7" y1="27" x2="14" y2="27" />
+                        <line x1="57" y1="27" x2="50" y2="27" />
+                    </g>
+                    <path d="M16,30 A16,16 0 0,1 48,30 Z" fill="#f59e0b" />
+                    <path d="M12,33 A20,20 0 0,0 52,33 Z" fill="#47466d" />
+                    <text x="32" y="47" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold" font-family="Arial">%</text>
                 </svg>
                 <span class="hidden sm:inline">בדיקת צל</span>
             </button>
 
-            <!-- One-Finger Rotate / Orbit Mode Toggle (Mobile) -->
-            <button id="btn-orbit-mode" class="glass-pill rounded-full px-2.5 sm:px-3.5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-w-[44px] min-h-[44px] sm:hidden" title="מצב סיבוב והטיה">
-                <svg class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-                    <polyline points="21 3 21 8 16 8"></polyline>
+            <!-- Polygon Shade Analysis Tool -->
+            <button id="btn-polygon" class="glass-pill rounded-full px-3 py-2 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]" title="ניתוח פוליגון צל">
+                <svg class="w-5 h-5 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <polygon points="12,3 21,9 17,20 7,20 3,9" fill="rgba(245,158,11,0.18)" />
+                    <circle cx="12" cy="3" r="1.5" fill="currentColor" />
+                    <circle cx="21" cy="9" r="1.5" fill="currentColor" />
+                    <circle cx="17" cy="20" r="1.5" fill="currentColor" />
+                    <circle cx="7" cy="20" r="1.5" fill="currentColor" />
+                    <circle cx="3" cy="9" r="1.5" fill="currentColor" />
+                </svg>
+                <span class="hidden sm:inline">פוליגון צל</span>
+            </button>
+
+            <!-- Mobile Orbit Mode Toggle -->
+            <button id="btn-orbit-mode" class="sm:hidden glass-pill rounded-full px-3 py-2 flex items-center gap-1.5 text-xs font-bold text-slate-800 min-h-[44px]" title="מצב סיבוב באצבע אחת">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <polyline points="21 3 21 9 15 9" />
                 </svg>
             </button>
         </div>
     </div>
 
-    <!-- Sun / Shade Probe Result Card -->
-    <div id="probe-result-card" class="hidden fixed top-[250px] left-3 sm:left-4 z-20 glass-panel rounded-2xl p-3 w-[210px] shadow-lg transition-opacity duration-200">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-800">מדד צל יומי</span>
-            <button id="btn-close-probe" class="text-slate-500 hover:text-slate-800 text-xs font-bold px-1">✕</button>
-        </div>
-        <div class="mt-1.5 flex items-baseline justify-between">
-            <span id="probe-percent-text" class="text-2xl font-extrabold text-slate-900">0%</span>
-            <span id="probe-status-text" class="text-[11px] font-bold">מוצל מאוד</span>
-        </div>
-        <div class="mt-2 w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div id="probe-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: #22c55e;"></div>
-        </div>
-        <p class="mt-1.5 text-[10px] text-slate-600">חישוב ממוצע בין 07:00 ל-19:00</p>
+    <!-- Floating Polygon Action Bar -->
+    <div id="polygon-bar" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-full px-4 py-2 flex items-center gap-3">
+        <span class="text-xs font-bold text-slate-800">סמן לפחות 3 נקודות (<span id="poly-count">0</span>)</span>
+        <button id="btn-poly-finish" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">סיום וניתוח</button>
+        <button id="btn-poly-cancel" class="px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-bold hover:bg-slate-300 transition-colors">ביטול</button>
     </div>
 
-    <!-- Bottom Right Legend -->
-    <div id="ui-bottom-right" class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-end gap-2 transition-opacity duration-200">
-        <div id="legend-panel" class="hidden glass-panel rounded-3xl p-3.5 w-[235px] sm:w-[255px]">
-            <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                    <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
+    <!-- Probe / Polygon Result Card -->
+    <div id="result-card" class="hidden ui-element fixed top-44 sm:top-48 right-3 sm:right-5 z-20 w-[230px] sm:w-[270px] glass-panel rounded-3xl p-3.5">
+        <div class="flex items-center justify-between mb-1.5">
+            <span id="result-title" class="text-xs font-extrabold text-slate-900">מדד צל יומי</span>
+            <button id="result-close" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-1">✕</button>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+            <span id="result-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0%</span>
+            <span class="text-xs font-semibold text-slate-600">צל (07:00–19:00)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+            <div id="result-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #22c55e;"></div>
+        </div>
+        <p id="result-sub" class="text-[11px] text-slate-600 font-medium mt-2 leading-snug"></p>
+    </div>
+
+    <!-- Bottom Right: Legend -->
+    <div id="legend-panel" class="hidden ui-element fixed bottom-28 sm:bottom-5 right-3 sm:right-5 z-20 w-[230px] glass-panel rounded-3xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-slate-900">מקרא מפה</span>
+            <button id="legend-close" class="text-slate-400 hover:text-slate-700 text-xs font-bold px-1">✕</button>
+        </div>
+        <div class="space-y-1.5 text-[11px] font-medium text-slate-700">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#efe6d8] border border-slate-300"></span> מבנים (אבן גיר / גובה אמיתי)</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#6b9358]"></span> פארקים ושדרות עצים</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#6e6d68]"></span> כבישים (רוחב אמיתי)</div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#6aa6c8]"></span> הים התיכון</div>
+        </div>
+        <div id="gis-status" class="mt-2.5 text-[10px] font-semibold text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-2 leading-relaxed">
+            טוען נתוני מפה ומבנים של תל אביב...
+        </div>
+    </div>
+
+    <!-- Legend Open Button (visible only when legend is closed) -->
+    <button id="legend-open-btn" class="ui-element fixed bottom-28 sm:bottom-5 right-3 sm:right-5 z-20 glass-pill rounded-full px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-white transition-all flex items-center gap-1.5">
+        <span>מקרא</span>
+    </button>
+
+    <!-- Bottom Center: Timeline Bar (LTR for intuitive time progression) -->
+    <div id="timeline-panel" class="ui-element fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-24px)] max-w-[540px] glass-panel rounded-3xl p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <!-- Season & Date -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-season="winter" class="season-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-all">חורף</button>
+                <button data-season="spring" class="season-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-all">אביב</button>
+                <button data-season="summer" class="season-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 transition-all">קיץ</button>
+                <span id="date-label" class="hidden sm:inline text-[11px] font-bold text-slate-500 mr-1">21.06.2027</span>
+            </div>
+
+            <!-- Time Display + Play Button -->
+            <div class="flex items-center gap-2.5">
+                <div class="text-left">
+                    <div id="time-display" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-none">12:00</div>
+                    <div id="heat-indicator" class="text-[10px] font-bold text-amber-600 mt-0.5">שיא הקרינה</div>
+                </div>
+                <button id="btn-play" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border-2 border-amber-400 text-amber-500 flex items-center justify-center shadow-md hover:bg-amber-50 transition-all shrink-0" title="הפעל / עצור">
+                    <svg id="play-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="8,5 19,12 8,19" />
                     </svg>
-                    <span>מקרא מפה</span>
-                </div>
-                <button id="btn-close-legend" class="text-slate-500 hover:text-slate-900 text-sm font-bold px-1.5">✕</button>
-            </div>
-            <div class="space-y-1.5 text-xs text-slate-700 font-medium">
-                <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded bg-[#faf6ef] border border-slate-300 inline-block shrink-0"></span>
-                    <span>מבנים נמוכים / בינוניים</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded bg-[#c2d0dc] border border-slate-400 inline-block shrink-0"></span>
-                    <span>מגדלים (גובה רב)</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded-full bg-[#4b733b] inline-block shrink-0"></span>
-                    <span>עצים ופארקים</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-3.5 h-3.5 rounded bg-slate-500/50 inline-block shrink-0"></span>
-                    <span>שכבת צל דינמית</span>
-                </div>
-            </div>
-
-            <!-- Scale Bar -->
-            <div class="mt-3 pt-2 border-t border-slate-200/80">
-                <div class="flex items-center justify-between text-[11px] text-slate-600 font-semibold mb-1">
-                    <span>קנה מידה (משוער)</span>
-                    <span id="scale-label">1:2500</span>
-                </div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                    <div class="h-full bg-slate-700 rounded-full w-2/3"></div>
-                </div>
-            </div>
-
-            <!-- GIS Status -->
-            <div class="mt-3 p-2 rounded-2xl bg-amber-50/90 border border-amber-200/80 flex items-start justify-between gap-2">
-                <div class="flex items-start gap-1.5">
-                    <span id="gis-dot" class="w-2 h-2 rounded-full bg-amber-500 mt-1 shrink-0"></span>
-                    <span id="gis-status-text" class="text-[10px] leading-snug font-semibold text-slate-700">טוען נתוני מפה...</span>
-                </div>
-                <button id="btn-reload-gis" class="text-[10px] font-bold text-amber-800 bg-white border border-amber-300 rounded-full px-2 py-0.5 hover:bg-amber-100 shrink-0">רענן</button>
+                </button>
             </div>
         </div>
 
-        <button id="btn-open-legend" class="glass-pill rounded-full px-4 py-2.5 flex items-center gap-2 text-xs font-bold text-slate-800 hover:bg-white transition-all min-h-[44px]">
-            <svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="4" y1="6" x2="20" y2="6"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
-                <line x1="4" y1="18" x2="20" y2="18"></line>
-            </svg>
-            <span>מקרא</span>
-        </button>
-    </div>
-
-    <!-- Bottom Center Floating Date & Time Bar -->
-    <div id="ui-bottom-center" class="fixed bottom-3 left-1/2 -translate-x-1/2 sm:bottom-4 z-20 w-[calc(100vw-24px)] max-w-[600px] transition-opacity duration-200">
-        <div class="glass-panel rounded-3xl px-3.5 py-2.5 sm:px-5 sm:py-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <input id="date-picker" type="date" value="2027-06-21" class="bg-white/95 border border-slate-200 rounded-full px-2.5 py-1 text-[11px] font-bold text-slate-800 outline-none cursor-pointer" />
-                    <button data-date="2027-03-21" class="season-btn px-2 py-1 rounded-full text-[10px] font-bold bg-white/80 hover:bg-white border border-slate-200 text-slate-700">אביב</button>
-                    <button data-date="2027-06-21" class="season-btn px-2 py-1 rounded-full text-[10px] font-bold bg-amber-100 border border-amber-300 text-amber-800">קיץ</button>
-                    <button data-date="2027-12-21" class="season-btn px-2 py-1 rounded-full text-[10px] font-bold bg-white/80 hover:bg-white border border-slate-200 text-slate-700">חורף</button>
-                </div>
-
-                <div class="flex items-center gap-2.5 mr-auto">
-                    <div class="text-left leading-tight">
-                        <div id="time-display" class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">12:00</div>
-                        <div id="daylight-status" class="text-[10px] sm:text-[11px] font-bold text-amber-700">אור יום מלא</div>
-                    </div>
-                    <button id="btn-play" aria-label="נגן תנועת שמש" class="w-11 h-11 rounded-full bg-white border-2 border-amber-400 text-amber-500 flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-transform shrink-0">
-                        <svg id="play-icon" class="w-5 h-5 mr-0.5" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="6,4 20,12 6,20"></polygon>
-                        </svg>
-                    </button>
-                </div>
+        <!-- Slider (LTR: 00:00 left -> 24:00 right) -->
+        <div dir="ltr" class="w-full px-1">
+            <input id="time-slider" type="range" min="0" max="24" step="0.05" value="12" class="sun-slider" />
+            <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>24:00</span>
             </div>
+        </div>
 
-            <!-- Time Quick Buttons -->
-            <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <button id="btn-now" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-white hover:bg-slate-800 shrink-0">עכשיו</button>
-                <button data-hour="7.5" class="hour-btn px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/80 hover:bg-white border border-slate-200 text-slate-700 shrink-0">בוקר</button>
-                <button data-hour="12.5" class="hour-btn px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/80 hover:bg-white border border-slate-200 text-slate-700 shrink-0">צהריים</button>
-                <button data-hour="18.25" class="hour-btn px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/80 hover:bg-white border border-slate-200 text-slate-700 shrink-0">שקיעה</button>
-            </div>
-
-            <!-- Slider LTR (00:00 Left -> 24:00 Right) -->
-            <div class="mt-2" dir="ltr">
-                <input id="time-slider" type="range" min="0" max="24" step="0.05" value="12" class="sun-slider" />
-                <div class="flex justify-between text-[10px] font-bold text-slate-600 mt-1 px-0.5 tabular-nums">
-                    <span>00:00</span>
-                    <span>06:00</span>
-                    <span>12:00</span>
-                    <span>18:00</span>
-                    <span>24:00</span>
-                </div>
-            </div>
+        <!-- Quick Time Shortcuts -->
+        <div class="mt-2 flex items-center justify-center gap-1.5 flex-wrap">
+            <button data-hour="now" class="quick-time-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors">עכשיו</button>
+            <button data-hour="8" class="quick-time-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-colors">בוקר</button>
+            <button data-hour="12.5" class="quick-time-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-colors">צהריים</button>
+            <button data-hour="18" class="quick-time-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-colors">שקיעה</button>
         </div>
     </div>
 
     <script>
-        // Tel Aviv coordinates & projection origin
-        const TLV_LAT = 32.0853;
-        const TLV_LON = 34.7818;
-        const ORIGIN_LAT = 32.0755;
-        const ORIGIN_LON = 34.7770;
-        const METERS_PER_DEG_LAT = 110890;
-        const METERS_PER_DEG_LON = 111320 * Math.cos((ORIGIN_LAT * Math.PI) / 180);
-        const SCALE = 0.22;
+        // --- Constants & Projection (Center Tel Aviv) ---
+        const CENTER_LAT = 32.0753;
+        const CENTER_LON = 34.7778;
+        const SCALE_M = 111320;
+        const COS_LAT = Math.cos(CENTER_LAT * Math.PI / 180);
+        const WORLD_SCALE = 0.25; // 1 unit = 4 meters
 
         function projectCoord(lon, lat) {
-            const x = (lon - ORIGIN_LON) * METERS_PER_DEG_LON * SCALE;
-            const z = -(lat - ORIGIN_LAT) * METERS_PER_DEG_LAT * SCALE;
+            const x = (lon - CENTER_LON) * SCALE_M * COS_LAT * WORLD_SCALE;
+            const z = -(lat - CENTER_LAT) * SCALE_M * WORLD_SCALE;
             return { x, z };
         }
 
-        // Globals
+        function unprojectCoord(x, z) {
+            const lon = CENTER_LON + x / (SCALE_M * COS_LAT * WORLD_SCALE);
+            const lat = CENTER_LAT - z / (SCALE_M * WORLD_SCALE);
+            return { lon, lat };
+        }
+
+        // --- Globals ---
         let scene, camera, renderer, sunLight, hemiLight, ambientLight;
-        let groundMesh, aerialGroup, buildingsGroup, mapDataGroup, searchMarker, probeMarker;
+        let groundMesh, aerialGroup, openSpacesGroup, buildingsGroup, mapDataGroup, landmarkGroup, searchMarker, probeMarker, polygonGroup;
+        let buildingMeshes = [];
         let is3D = true, shadowsEnabled = true, isPlaying = false, isAerial = false, isProbeMode = false, isOrbitMode = false, isUIVisible = true;
-        let currentDate = new Date('2027-06-21T12:00:00');
-        let currentHour = 12;
+        let currentMapLayer = 'map';
+        let isPolygonMode = false;
+        let polygonPoints = [];
+        let currentSeason = 'summer';
+        let currentHour = 12.0;
 
-        function toggleFullScreenUI() {
-            isUIVisible = !isUIVisible;
-            const ids = ['ui-top-right', 'ui-top-left', 'ui-bottom-right', 'ui-bottom-center', 'probe-result-card'];
-            ids.forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (isUIVisible) {
-                    el.style.opacity = '1';
-                    el.style.pointerEvents = '';
-                } else {
-                    el.style.opacity = '0';
-                    el.style.pointerEvents = 'none';
-                }
-            });
-        }
+        // Camera spherical state
+        let target = new THREE.Vector3(0, 0, 0);
+        let camTheta = -Math.PI / 4; // azimuth
+        let camPhi = 0.82;           // pitch
+        let camRadius = 190;
 
-        function calculateSunPosition(date, hour) {
-            const start = new Date(date.getFullYear(), 0, 0);
-            const dayOfYear = Math.floor((date - start) / 86400000);
-            const dec = -23.44 * Math.cos(((2 * Math.PI) / 365) * (dayOfYear + 10));
-            const decRad = (dec * Math.PI) / 180;
-            const latRad = (TLV_LAT * Math.PI) / 180;
+        // Interaction state
+        let isDragging = false, lastX = 0, lastY = 0, dragMoved = false;
+        let lastTouchDist = 0, lastTouchAngle = 0, lastTouchMidY = 0;
 
-            const solarHour = hour - 0.12;
-            const hourAngle = ((solarHour - 12) * 15 * Math.PI) / 180;
-
-            const sinAlt = Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.cos(hourAngle);
-            const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
-            const altDeg = (altRad * 180) / Math.PI;
-
-            const cosAz = (Math.sin(decRad) - Math.sin(altRad) * Math.sin(latRad)) / (Math.cos(altRad) * Math.cos(latRad) || 0.0001);
-            let azRad = Math.acos(Math.max(-1, Math.min(1, cosAz)));
-            if (Math.sin(hourAngle) > 0) azRad = 2 * Math.PI - azRad;
-            const azDeg = (azRad * 180) / Math.PI;
-
-            return { altDeg, azDeg, altRad, azRad };
-        }
-
-        function updateSunPosition() {
-            const { altDeg, azDeg, altRad, azRad } = calculateSunPosition(currentDate, currentHour);
-            const dist = 520;
-            const x = dist * Math.cos(altRad) * Math.sin(azRad);
-            const y = Math.max(8, dist * Math.sin(altRad));
-            const z = -dist * Math.cos(altRad) * Math.cos(azRad);
-            sunLight.position.set(x, y, z);
-
-            const isDay = altDeg > 0;
-            sunLight.intensity = isDay && shadowsEnabled ? Math.max(0.55, Math.min(2.0, altDeg / 32)) : (isDay ? 1.3 : 0.2);
-            sunLight.castShadow = shadowsEnabled && isDay;
-
-            if (!isDay) {
-                scene.background.setHex(0x1e293b);
-                ambientLight.intensity = 0.28;
-            } else if (altDeg < 18) {
-                scene.background.setHex(0xe8d5c0);
-                ambientLight.intensity = 0.35;
-            } else {
-                scene.background.setHex(0xcce2f2);
-                ambientLight.intensity = 0.38;
-            }
-
-            document.getElementById('sun-alt').textContent = `${Math.max(0, altDeg).toFixed(1)}°`;
-            document.getElementById('sun-az').textContent = `${Math.round(azDeg)}°`;
-
-            const hh = Math.floor(currentHour);
-            const mm = Math.round((currentHour - hh) * 60);
-            document.getElementById('time-display').textContent =
-                `${String(hh).padStart(2, '0')}:${String(mm === 60 ? 0 : mm).padStart(2, '0')}`;
-
-            const statusEl = document.getElementById('daylight-status');
-            const heatBadge = document.getElementById('heat-badge');
-            if (altDeg <= 0) {
-                statusEl.textContent = 'לילה / ללא שמש';
-                heatBadge.textContent = 'קריר';
-                heatBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 mr-auto';
-            } else if (altDeg < 22) {
-                statusEl.textContent = currentHour < 12 ? 'זריחה / אור רך' : 'שקיעה / אור זהוב';
-                heatBadge.textContent = 'קרינה נמוכה';
-                heatBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 mr-auto';
-            } else if (altDeg > 52) {
-                statusEl.textContent = 'אור יום מלא';
-                heatBadge.textContent = 'שיא קרינה • עדיף בצל';
-                heatBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700 mr-auto';
-            } else {
-                statusEl.textContent = 'אור יום מלא';
-                heatBadge.textContent = 'קרינה בינונית';
-                heatBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 mr-auto';
-            }
-        }
-
-        function setGisStatus(type, text) {
-            const dot = document.getElementById('gis-dot');
-            const label = document.getElementById('gis-status-text');
-            if (label) label.textContent = text;
-            if (dot) {
-                dot.className = 'w-2 h-2 rounded-full mt-1 shrink-0 ' + (
-                    type === 'success' ? 'bg-emerald-500' :
-                    type === 'error' ? 'bg-amber-500' : 'bg-blue-500 animate-pulse'
-                );
-            }
-        }
-
-        function clearCityGroups() {
-            while (buildingsGroup.children.length > 0) {
-                buildingsGroup.remove(buildingsGroup.children[0]);
-            }
-            while (mapDataGroup.children.length > 0) {
-                mapDataGroup.remove(mapDataGroup.children[0]);
-            }
-        }
-
-        const target = new THREE.Vector3(0, 0, 0);
-        const desiredTarget = new THREE.Vector3(0, 0, 0);
-        const spherical = new THREE.Spherical(260, Math.PI * 0.30, 0);
-        const desiredSpherical = new THREE.Spherical(260, Math.PI * 0.30, 0);
+        // Season declinations
+        const SEASONS = {
+            summer: { decl: 23.44, date: '21.06.2027' },
+            spring: { decl: 0.0, date: '21.03.2027' },
+            winter: { decl: -23.44, date: '21.12.2027' }
+        };
 
         const LANDMARKS = [
-            { name: 'עזריאלי', lon: 34.7921, lat: 32.0741, y: 60 },
-            { name: 'דיזנגוף סנטר', lon: 34.7751, lat: 32.0754, y: 32 },
-            { name: 'כיכר הבימה', lon: 34.7794, lat: 32.0725, y: 22 },
-            { name: 'כיכר רבין', lon: 34.7805, lat: 32.0809, y: 22 },
-            { name: 'שדרות רוטשילד', lon: 34.7745, lat: 32.0660, y: 20 }
+            { name: 'עזריאלי', lat: 32.0744, lon: 34.7921 },
+            { name: 'דיזנגוף סנטר', lat: 32.0753, lon: 34.7750 },
+            { name: 'כיכר הבימה', lat: 32.0725, lon: 34.7793 },
+            { name: 'כיכר רבין', lat: 32.0809, lon: 34.7806 },
+            { name: 'שד\' רוטשילד', lat: 32.0660, lon: 34.7745 }
         ];
-        const landmarkEls = [];
-
-        function initLandmarks() {
-            const layer = document.getElementById('landmarks-layer');
-            layer.innerHTML = '';
-            LANDMARKS.forEach(lm => {
-                const el = document.createElement('div');
-                el.className = 'absolute -translate-x-1/2 -translate-y-full px-2 py-0.5 rounded-full bg-white/85 backdrop-blur border border-slate-300/80 shadow text-[10px] font-bold text-slate-800 whitespace-nowrap';
-                el.textContent = lm.name;
-                layer.appendChild(el);
-                const p = projectCoord(lm.lon, lm.lat);
-                landmarkEls.push({ el, pos: new THREE.Vector3(p.x, lm.y, p.z) });
-            });
-        }
-
-        function updateLandmarksPosition() {
-            const w = window.innerWidth, h = window.innerHeight;
-            landmarkEls.forEach(item => {
-                const p = item.pos.clone().project(camera);
-                if (p.z > 1 || p.x < -1.1 || p.x > 1.1 || p.y < -1.1 || p.y > 1.1 || !isUIVisible) {
-                    item.el.style.display = 'none';
-                } else {
-                    item.el.style.display = 'block';
-                    item.el.style.left = `${(p.x * 0.5 + 0.5) * w}px`;
-                    item.el.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
-                }
-            });
-        }
 
         function initScene() {
             const container = document.getElementById('canvas-container');
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0xcce2f2);
+            scene.background = new THREE.Color(0xcce2f0);
 
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 2, 3000);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 3000);
+            updateCamera();
+
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
             renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             container.appendChild(renderer.domElement);
 
-            ambientLight = new THREE.AmbientLight(0x8fa3bf, 0.38);
+            // Lights - strong contrast between warm sun and cool shadows
+            ambientLight = new THREE.AmbientLight(0x8fa3bf, 0.34);
             scene.add(ambientLight);
 
-            hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x7c8a99, 0.45);
+            hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x9ca3af, 0.38);
             scene.add(hemiLight);
 
-            sunLight = new THREE.DirectionalLight(0xffe8b8, 1.85);
+            sunLight = new THREE.DirectionalLight(0xffe8b8, 1.55);
             sunLight.castShadow = true;
             sunLight.shadow.mapSize.width = 2048;
             sunLight.shadow.mapSize.height = 2048;
-            sunLight.shadow.camera.near = 50;
+            sunLight.shadow.camera.near = 20;
             sunLight.shadow.camera.far = 1400;
             const d = 520;
             sunLight.shadow.camera.left = -d;
             sunLight.shadow.camera.right = d;
             sunLight.shadow.camera.top = d;
             sunLight.shadow.camera.bottom = -d;
-            sunLight.shadow.bias = -0.0005;
+            sunLight.shadow.bias = -0.0006;
             scene.add(sunLight);
 
-            groundMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(3600, 3600),
-                new THREE.MeshStandardMaterial({ color: 0xd5cdc0, roughness: 0.96 })
-            );
-            groundMesh.rotation.x = -Math.PI / 2;
-            groundMesh.receiveShadow = true;
-            scene.add(groundMesh);
-
-            const seaP = projectCoord(34.7635, ORIGIN_LAT);
-            const sea = new THREE.Mesh(
-                new THREE.PlaneGeometry(1400, 3600),
-                new THREE.MeshStandardMaterial({ color: 0x6aa6c8, roughness: 0.45 })
-            );
-            sea.rotation.x = -Math.PI / 2;
-            sea.position.set(seaP.x - 700, 0.04, 0);
-            sea.receiveShadow = true;
-            scene.add(sea);
-
-            const beach = new THREE.Mesh(
-                new THREE.PlaneGeometry(65, 3600),
-                new THREE.MeshStandardMaterial({ color: 0xe8d6b3, roughness: 0.98 })
-            );
-            beach.rotation.x = -Math.PI / 2;
-            beach.position.set(seaP.x + 28, 0.05, 0);
-            beach.receiveShadow = true;
-            scene.add(beach);
-
+            // Groups
             aerialGroup = new THREE.Group();
             aerialGroup.visible = false;
             scene.add(aerialGroup);
+
+            openSpacesGroup = new THREE.Group();
+            openSpacesGroup.visible = false;
+            scene.add(openSpacesGroup);
 
             mapDataGroup = new THREE.Group();
             scene.add(mapDataGroup);
@@ -570,178 +421,234 @@
             buildingsGroup = new THREE.Group();
             scene.add(buildingsGroup);
 
-            searchMarker = new THREE.Mesh(
-                new THREE.SphereGeometry(4, 16, 16),
-                new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 0.6 })
-            );
-            searchMarker.visible = false;
-            scene.add(searchMarker);
+            landmarkGroup = new THREE.Group();
+            scene.add(landmarkGroup);
 
-            probeMarker = new THREE.Mesh(
-                new THREE.SphereGeometry(3.2, 16, 16),
-                new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.7 })
-            );
-            probeMarker.visible = false;
-            scene.add(probeMarker);
+            polygonGroup = new THREE.Group();
+            scene.add(polygonGroup);
 
-            initLandmarks();
+            buildBaseEnvironment();
+            buildLandmarks();
+            updateSunPosition();
             setupControls();
             setupUIEvents();
-            updateSunPosition();
-            loadTelAvivGISBuildings(false);
+            loadTelAvivGISBuildings();
 
             window.addEventListener('resize', () => {
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
             });
+
+            animate();
         }
 
-        async function loadTelAvivGISBuildings(forceRefresh) {
-            const cacheKey = 'tlv_osm_city_v3';
-            if (!forceRefresh) {
-                try {
-                    const cached = localStorage.getItem(cacheKey);
-                    if (cached) {
-                        const parsed = JSON.parse(cached);
-                        if (parsed && parsed.buildings && parsed.buildings.length > 0) {
-                            clearCityGroups();
-                            renderOSMParks(parsed.parks || []);
-                            renderOSMRoads(parsed.roads || []);
-                            renderGeoJSONBuildings(parsed.buildings);
-                            renderOSMTrees(parsed.trees || []);
-                            setGisStatus('success', `נטענו מהמטמון: ${parsed.buildings.length.toLocaleString()} מבנים, ${(parsed.roads || []).length.toLocaleString()} כבישים ו-${(parsed.trees || []).length.toLocaleString()} עצים`);
-                            return;
-                        }
-                    }
-                } catch (e) {}
+        function buildBaseEnvironment() {
+            // Ground slightly darker than buildings for contrast at noon
+            const groundGeo = new THREE.PlaneGeometry(3200, 3200);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0xd5cdc0, roughness: 0.96, metalness: 0.0 });
+            groundMesh = new THREE.Mesh(groundGeo, groundMat);
+            groundMesh.rotation.x = -Math.PI / 2;
+            groundMesh.receiveShadow = true;
+            scene.add(groundMesh);
+
+            // Mediterranean Sea (west side)
+            const seaP = projectCoord(34.764, CENTER_LAT);
+            const seaGeo = new THREE.PlaneGeometry(1000, 3200);
+            const seaMat = new THREE.MeshStandardMaterial({ color: 0x6aa6c8, roughness: 0.3, metalness: 0.1 });
+            const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+            seaMesh.rotation.x = -Math.PI / 2;
+            seaMesh.position.set(seaP.x - 500, 0.05, 0);
+            seaMesh.receiveShadow = true;
+            scene.add(seaMesh);
+
+            // Beach Sand strip
+            const beachGeo = new THREE.PlaneGeometry(38, 3200);
+            const beachMat = new THREE.MeshStandardMaterial({ color: 0xe8d6b3, roughness: 0.95 });
+            const beachMesh = new THREE.Mesh(beachGeo, beachMat);
+            beachMesh.rotation.x = -Math.PI / 2;
+            beachMesh.position.set(seaP.x + 19, 0.08, 0);
+            beachMesh.receiveShadow = true;
+            scene.add(beachMesh);
+        }
+
+        function buildLandmarks() {
+            LANDMARKS.forEach(lm => {
+                const p = projectCoord(lm.lon, lm.lat);
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 64;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+                ctx.beginPath();
+                ctx.roundRect(10, 10, 236, 44, 22);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 24px Heebo, Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(lm.name, 128, 33);
+
+                const tex = new THREE.CanvasTexture(canvas);
+                const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+                const sprite = new THREE.Sprite(mat);
+                sprite.position.set(p.x, 38, p.z);
+                sprite.scale.set(28, 7, 1);
+                landmarkGroup.add(sprite);
+            });
+        }
+
+        function updateCamera() {
+            if (!is3D) {
+                camera.position.set(target.x, camRadius * 1.45, target.z + 0.01);
+                camera.lookAt(target);
+            } else {
+                const x = target.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+                const y = Math.max(8, target.y + camRadius * Math.cos(camPhi));
+                const z = target.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+                camera.position.set(x, y, z);
+                camera.lookAt(target);
             }
+            const northArrow = document.getElementById('north-arrow-svg');
+            if (northArrow) {
+                const deg = is3D ? (camTheta * 180 / Math.PI) : 0;
+                northArrow.style.transform = `rotate(${deg}deg)`;
+            }
+        }
 
-            setGisStatus('loading', 'טוען נתוני אמת של תל אביב...');
-            const bbox = '32.062,34.762,32.089,34.796';
-            const query = `[out:json][timeout:25];(way["building"](${bbox});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|residential)$"](${bbox});way["leisure"="park"](${bbox});node["natural"="tree"](${bbox}););out body;>;out skel qt;`;
+        function getSunAngles(hour, seasonKey) {
+            const declDeg = SEASONS[seasonKey].decl;
+            const latRad = CENTER_LAT * Math.PI / 180;
+            const declRad = declDeg * Math.PI / 180;
+            const haDeg = (hour - 12.25) * 15; // Solar noon offset for Israel
+            const haRad = haDeg * Math.PI / 180;
 
+            const sinAlt = Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad);
+            const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+            const cosAzi = (Math.sin(declRad) - Math.sin(latRad) * sinAlt) / (Math.cos(latRad) * Math.cos(altRad) + 1e-6);
+            let aziRad = Math.acos(Math.max(-1, Math.min(1, cosAzi)));
+            if (haRad > 0) aziRad = 2 * Math.PI - aziRad;
+
+            return { altRad, aziRad, altDeg: altRad * 180 / Math.PI, aziDeg: aziRad * 180 / Math.PI };
+        }
+
+        function updateSunPosition() {
+            const { altRad, aziRad, altDeg, aziDeg } = getSunAngles(currentHour, currentSeason);
+            const dist = 480;
+            const y = dist * Math.sin(altRad);
+            const h = dist * Math.cos(altRad);
+            const x = h * Math.sin(aziRad);
+            const z = -h * Math.cos(aziRad);
+
+            sunLight.position.set(x, Math.max(10, y), z);
+            const isDay = altDeg > 0;
+            sunLight.intensity = isDay ? Math.min(1.65, 0.35 + Math.sin(altRad) * 1.4) : 0.0;
+            sunLight.castShadow = isDay && shadowsEnabled;
+
+            scene.background.setHex(isDay ? (altDeg < 12 ? 0xf6d5b0 : 0xcce2f0) : 0x1e293b);
+
+            document.getElementById('sun-alt').textContent = Math.max(0, altDeg).toFixed(1) + '°';
+            document.getElementById('sun-azi').textContent = aziDeg.toFixed(0) + '°';
+
+            const hrs = Math.floor(currentHour);
+            const mins = Math.floor((currentHour - hrs) * 60);
+            document.getElementById('time-display').textContent =
+                `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+
+            const heatEl = document.getElementById('heat-indicator');
+            if (altDeg <= 0) {
+                heatEl.textContent = 'לילה / ללא שמש';
+                heatEl.className = 'text-[10px] font-bold text-slate-500 mt-0.5';
+            } else if (altDeg > 52) {
+                heatEl.textContent = 'שיא הקרינה • מומלץ בצל';
+                heatEl.className = 'text-[10px] font-bold text-orange-600 mt-0.5';
+            } else if (altDeg > 25) {
+                heatEl.textContent = 'אור יום מלא';
+                heatEl.className = 'text-[10px] font-bold text-amber-600 mt-0.5';
+            } else {
+                heatEl.textContent = 'אור נעים / זווית נמוכה';
+                heatEl.className = 'text-[10px] font-bold text-emerald-600 mt-0.5';
+            }
+        }
+
+        function clearCityGroups() {
+            buildingMeshes = [];
+            while (buildingsGroup.children.length > 0) buildingsGroup.remove(buildingsGroup.children[0]);
+            while (mapDataGroup.children.length > 0) mapDataGroup.remove(mapDataGroup.children[0]);
+            if (openSpacesGroup) {
+                while (openSpacesGroup.children.length > 0) openSpacesGroup.remove(openSpacesGroup.children[0]);
+            }
+        }
+
+        function setGisStatus(text, isError = false) {
+            const el = document.getElementById('gis-status');
+            if (!el) return;
+            el.textContent = text;
+            el.className = isError
+                ? 'mt-2.5 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2 leading-relaxed'
+                : 'mt-2.5 text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2 leading-relaxed';
+        }
+
+        async function loadTelAvivGISBuildings() {
+            const cacheKey = 'tlv_osm_cache_v2';
+            try {
+                const cached = localStorage.getItem(cacheKey);
+                if (cached) {
+                    const data = JSON.parse(cached);
+                    renderOSMData(data);
+                    setGisStatus(`נטען מהמטמון: ${data.buildings.length} מבנים, ${data.roads.length} כבישים ו-${data.parks.length} שטחים פתוחים`);
+                    return;
+                }
+            } catch (e) {}
+
+            const overpassQuery = `[out:json][timeout:25];(way["building"](32.062,34.762,32.088,34.796);way["highway"~"primary|secondary|tertiary|residential|trunk|motorway"](32.062,34.762,32.088,34.796);way["leisure"="park"](32.062,34.762,32.088,34.796);node["natural"="tree"](32.062,34.762,32.088,34.796););out geom;`;
             try {
                 const res = await fetch('https://overpass-api.de/api/interpreter', {
                     method: 'POST',
-                    body: 'data=' + encodeURIComponent(query)
+                    body: overpassQuery
                 });
-                if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
-                const data = await res.json();
-                const nodes = {};
-                const buildings = [], roads = [], parks = [], trees = [];
+                const json = await res.json();
+                const parsed = { buildings: [], roads: [], parks: [], trees: [] };
 
-                data.elements.forEach(el => {
-                    if (el.type === 'node') {
-                        nodes[el.id] = [el.lon, el.lat];
-                        if (el.tags && el.tags.natural === 'tree') trees.push([el.lon, el.lat]);
-                    }
-                });
-
-                data.elements.forEach(el => {
-                    if (el.type === 'way' && el.nodes && el.nodes.length >= 2) {
-                        const coords = el.nodes.map(id => nodes[id]).filter(Boolean);
-                        if (coords.length < 2) return;
-                        const tags = el.tags || {};
-                        if (tags.building && coords.length >= 3) {
-                            const levels = parseFloat(tags['building:levels']) || 0;
-                            const heightTag = parseFloat(tags.height) || 0;
-                            const height = heightTag > 0 ? heightTag : (levels > 0 ? levels * 3.4 : 12 + (el.id % 4) * 3);
-                            buildings.push({ ring: coords, height });
-                        } else if (tags.highway) {
-                            roads.push({ coords, type: tags.highway });
-                        } else if (tags.leisure === 'park' && coords.length >= 3) {
-                            parks.push(coords);
+                (json.elements || []).forEach(el => {
+                    if (el.type === 'way' && el.geometry && el.geometry.length >= 3) {
+                        const ring = el.geometry.map(g => [g.lon, g.lat]);
+                        if (el.tags && el.tags.building) {
+                            const levels = parseFloat(el.tags['building:levels']) || 4;
+                            const height = parseFloat(el.tags.height) || levels * 3.4;
+                            parsed.buildings.push({ ring, height });
+                        } else if (el.tags && el.tags.leisure === 'park') {
+                            parsed.parks.push(ring);
+                        } else if (el.tags && el.tags.highway) {
+                            parsed.roads.push({ ring, type: el.tags.highway });
                         }
+                    } else if (el.type === 'node' && el.tags && el.tags.natural === 'tree') {
+                        parsed.trees.push([el.lon, el.lat]);
                     }
                 });
 
-                if (buildings.length > 0) {
-                    try {
-                        localStorage.setItem(cacheKey, JSON.stringify({ buildings, roads, parks, trees }));
-                    } catch (e) {}
-                    clearCityGroups();
-                    renderOSMParks(parks);
-                    renderOSMRoads(roads);
-                    renderGeoJSONBuildings(buildings);
-                    renderOSMTrees(trees);
-                    setGisStatus('success', `נטענו ${buildings.length.toLocaleString()} מבנים, ${roads.length.toLocaleString()} כבישים ו-${trees.length.toLocaleString()} עצים`);
-                    return;
-                }
+                renderOSMData(parsed);
+                try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
+                setGisStatus(`נטענו ${parsed.buildings.length} מבנים, ${parsed.roads.length} כבישים, ${parsed.parks.length} פארקים ו-${parsed.trees.length} עצים (OSM)`);
             } catch (err) {
-                console.warn('Overpass failed, loading demo block:', err);
+                setGisStatus('מצב הדגמה מקומי (שגיאה בגישה ל-OSM)', true);
+                buildFallbackDemoBlock();
             }
-
-            setGisStatus('error', 'מצב הדמיה מקומית (השרת לא הגיב)');
-            buildFallbackDemoBlock();
         }
 
-        function renderOSMParks(parks) {
-            if (!parks || parks.length === 0) return;
-            const mat = new THREE.MeshStandardMaterial({ color: 0x6b9358, roughness: 0.95 });
-            parks.forEach(ring => {
-                const shape = new THREE.Shape();
-                ring.forEach((coord, i) => {
-                    const p = projectCoord(coord[0], coord[1]);
-                    if (i === 0) shape.moveTo(p.x, -p.z);
-                    else shape.lineTo(p.x, -p.z);
-                });
-                const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.22, bevelEnabled: false });
-                geo.rotateX(-Math.PI / 2);
-                const mesh = new THREE.Mesh(geo, mat);
-                mesh.receiveShadow = true;
-                mapDataGroup.add(mesh);
-            });
-        }
-
-        function renderOSMRoads(roads) {
-            if (!roads || roads.length === 0) return;
-            const widthMap = { motorway: 8.5, trunk: 7.5, primary: 5.5, secondary: 4.2, tertiary: 3.2, residential: 2.3 };
-            const mainPositions = [], minorPositions = [];
-
-            roads.forEach(road => {
-                const coords = road.coords;
-                const w = (widthMap[road.type] || 2.3) * 0.5;
-                const isMain = road.type === 'motorway' || road.type === 'trunk' || road.type === 'primary';
-                const targetPos = isMain ? mainPositions : minorPositions;
-
-                for (let i = 0; i < coords.length - 1; i++) {
-                    const p1 = projectCoord(coords[i][0], coords[i][1]);
-                    const p2 = projectCoord(coords[i + 1][0], coords[i + 1][1]);
-                    const dx = p2.x - p1.x, dz = p2.z - p1.z;
-                    const len = Math.hypot(dx, dz);
-                    if (len < 0.01) continue;
-                    const nx = (-dz / len) * w, nz = (dx / len) * w;
-                    const y = 0.08;
-                    targetPos.push(
-                        p1.x + nx, y, p1.z + nz, p1.x - nx, y, p1.z - nz, p2.x + nx, y, p2.z + nz,
-                        p2.x + nx, y, p2.z + nz, p1.x - nx, y, p1.z - nz, p2.x - nx, y, p2.z - nz
-                    );
-                }
-            });
-
-            if (mainPositions.length > 0) {
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.Float32BufferAttribute(mainPositions, 3));
-                geo.computeVertexNormals();
-                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x6e6d68, roughness: 0.92, side: THREE.DoubleSide }));
-                mesh.receiveShadow = true;
-                mapDataGroup.add(mesh);
-            }
-            if (minorPositions.length > 0) {
-                const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.Float32BufferAttribute(minorPositions, 3));
-                geo.computeVertexNormals();
-                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8f8d87, roughness: 0.92, side: THREE.DoubleSide }));
-                mesh.receiveShadow = true;
-                mapDataGroup.add(mesh);
-            }
+        function renderOSMData(data) {
+            clearCityGroups();
+            renderGeoJSONBuildings(data.buildings);
+            renderOSMRoads(data.roads);
+            renderOSMParks(data.parks);
+            renderOSMTrees(data.trees);
         }
 
         function renderGeoJSONBuildings(buildings) {
-            const matLow = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.85 });
-            const matMid = new THREE.MeshStandardMaterial({ color: 0xede3d3, roughness: 0.82 });
-            const matTower = new THREE.MeshStandardMaterial({ color: 0xc2d0dc, roughness: 0.42, metalness: 0.25 });
+            const matLow = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.88, metalness: 0.02 });
+            const matMid = new THREE.MeshStandardMaterial({ color: 0xe6dac6, roughness: 0.85, metalness: 0.04 });
+            const matTower = new THREE.MeshStandardMaterial({ color: 0xc8d3dc, roughness: 0.45, metalness: 0.25 });
 
             buildings.forEach(b => {
                 const shape = new THREE.Shape();
@@ -750,380 +657,613 @@
                     if (i === 0) shape.moveTo(p.x, -p.z);
                     else shape.lineTo(p.x, -p.z);
                 });
-                const h = Math.max(2, b.height * 0.45);
+                const h = Math.max(1.2, b.height * WORLD_SCALE);
                 const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
                 geo.rotateX(-Math.PI / 2);
-                const mat = h > 22 ? matTower : (h > 10 ? matMid : matLow);
-                const mesh = new THREE.Mesh(geo, mat);
+
+                const baseMat = b.height > 32 ? matTower : (b.height > 15 ? matMid : matLow);
+                const mesh = new THREE.Mesh(geo, baseMat.clone());
                 mesh.castShadow = true;
                 mesh.receiveShadow = true;
+                mesh.userData = { origColor: mesh.material.color.getHex() };
                 buildingsGroup.add(mesh);
+                buildingMeshes.push(mesh);
+            });
+        }
+
+        function renderOSMRoads(roads) {
+            const widthMap = {
+                motorway: 18, trunk: 16, primary: 12, secondary: 9, tertiary: 7, residential: 5.2
+            };
+            const mainMat = new THREE.MeshStandardMaterial({ color: 0x6e6d68, roughness: 0.95, side: THREE.DoubleSide });
+            const subMat = new THREE.MeshStandardMaterial({ color: 0x8f8d87, roughness: 0.95, side: THREE.DoubleSide });
+
+            const mainPos = [], subPos = [];
+            roads.forEach(r => {
+                const w = (widthMap[r.type] || 5.2) * WORLD_SCALE * 0.5;
+                const targetArr = (r.type === 'primary' || r.type === 'secondary' || r.type === 'trunk' || r.type === 'motorway') ? mainPos : subPos;
+                for (let i = 0; i < r.ring.length - 1; i++) {
+                    const p1 = projectCoord(r.ring[i][0], r.ring[i][1]);
+                    const p2 = projectCoord(r.ring[i + 1][0], r.ring[i + 1][1]);
+                    const dx = p2.x - p1.x, dz = p2.z - p1.z;
+                    const len = Math.hypot(dx, dz);
+                    if (len < 0.01) continue;
+                    const nx = (-dz / len) * w, nz = (dx / len) * w;
+                    const y = 0.14;
+                    targetArr.push(
+                        p1.x + nx, y, p1.z + nz,
+                        p1.x - nx, y, p1.z - nz,
+                        p2.x + nx, y, p2.z + nz,
+                        p1.x - nx, y, p1.z - nz,
+                        p2.x - nx, y, p2.z - nz,
+                        p2.x + nx, y, p2.z + nz
+                    );
+                }
+            });
+
+            if (mainPos.length) {
+                const g = new THREE.BufferGeometry();
+                g.setAttribute('position', new THREE.Float32BufferAttribute(mainPos, 3));
+                g.computeVertexNormals();
+                const m = new THREE.Mesh(g, mainMat);
+                m.receiveShadow = true;
+                mapDataGroup.add(m);
+            }
+            if (subPos.length) {
+                const g = new THREE.BufferGeometry();
+                g.setAttribute('position', new THREE.Float32BufferAttribute(subPos, 3));
+                g.computeVertexNormals();
+                const m = new THREE.Mesh(g, subMat);
+                m.receiveShadow = true;
+                mapDataGroup.add(m);
+            }
+        }
+
+        function renderOSMParks(parks) {
+            if (!parks || parks.length === 0) return;
+            const mat = new THREE.MeshStandardMaterial({ color: 0x6b9358, roughness: 0.95 });
+            const highlightMat = new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+            const borderMat = new THREE.LineBasicMaterial({ color: 0x15803d });
+
+            parks.forEach(ring => {
+                const shape = new THREE.Shape();
+                const linePts = [];
+                ring.forEach((coord, i) => {
+                    const p = projectCoord(coord[0], coord[1]);
+                    if (i === 0) shape.moveTo(p.x, -p.z);
+                    else shape.lineTo(p.x, -p.z);
+                    linePts.push(new THREE.Vector3(p.x, 0.72, p.z));
+                });
+                const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.25, bevelEnabled: false });
+                geo.rotateX(-Math.PI / 2);
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.receiveShadow = true;
+                mapDataGroup.add(mesh);
+
+                const flatGeo = new THREE.ShapeGeometry(shape);
+                flatGeo.rotateX(-Math.PI / 2);
+                const hlMesh = new THREE.Mesh(flatGeo, highlightMat);
+                hlMesh.position.y = 0.6;
+                openSpacesGroup.add(hlMesh);
+                if (linePts.length > 2) {
+                    linePts.push(linePts[0].clone());
+                    const lGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+                    openSpacesGroup.add(new THREE.Line(lGeo, borderMat));
+                }
             });
         }
 
         function renderOSMTrees(trees) {
             if (!trees || trees.length === 0) return;
-            const crownGeo = new THREE.SphereGeometry(2.1, 6, 6);
-            const crownMat = new THREE.MeshStandardMaterial({ color: 0x4b733b, roughness: 0.9 });
-            const instanced = new THREE.InstancedMesh(crownGeo, crownMat, trees.length);
-            instanced.castShadow = true;
-            instanced.receiveShadow = true;
+            const geo = new THREE.SphereGeometry(1.15, 7, 6);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x4b733b, roughness: 0.9 });
+            const inst = new THREE.InstancedMesh(geo, mat, trees.length);
+            inst.castShadow = true;
             const dummy = new THREE.Object3D();
-            trees.forEach((coord, idx) => {
-                const p = projectCoord(coord[0], coord[1]);
-                dummy.position.set(p.x, 3.2, p.z);
-                dummy.scale.set(1, 0.85, 1);
+            trees.forEach((t, i) => {
+                const p = projectCoord(t[0], t[1]);
+                dummy.position.set(p.x, 1.8, p.z);
                 dummy.updateMatrix();
-                instanced.setMatrixAt(idx, dummy.matrix);
+                inst.setMatrixAt(i, dummy.matrix);
             });
-            instanced.instanceMatrix.needsUpdate = true;
-            mapDataGroup.add(instanced);
+            mapDataGroup.add(inst);
         }
 
         function buildFallbackDemoBlock() {
-            clearCityGroups();
-            const matLow = new THREE.MeshStandardMaterial({ color: 0xfaf6ef, roughness: 0.85 });
-            const matTower = new THREE.MeshStandardMaterial({ color: 0xc2d0dc, roughness: 0.45 });
-            for (let gx = -5; gx <= 5; gx++) {
-                for (let gz = -4; gz <= 4; gz++) {
-                    const h = (gx === 2 && gz === 1) ? 45 : 8 + Math.abs((gx * 3 + gz * 5) % 14);
-                    const mesh = new THREE.Mesh(new THREE.BoxGeometry(16, h, 14), h > 25 ? matTower : matLow);
-                    mesh.position.set(gx * 26, h / 2, gz * 24);
-                    mesh.castShadow = true;
-                    mesh.receiveShadow = true;
-                    buildingsGroup.add(mesh);
+            const demo = [];
+            for (let x = -4; x <= 4; x++) {
+                for (let z = -4; z <= 4; z++) {
+                    if (Math.abs(x) === 0 && Math.abs(z) === 0) continue;
+                    const lon = CENTER_LON + x * 0.0012;
+                    const lat = CENTER_LAT + z * 0.0010;
+                    demo.push({
+                        height: 12 + ((Math.abs(x * 7 + z * 13) % 5) * 6),
+                        ring: [
+                            [lon, lat], [lon + 0.0006, lat],
+                            [lon + 0.0006, lat + 0.0005], [lon, lat + 0.0005]
+                        ]
+                    });
                 }
             }
+            renderGeoJSONBuildings(demo);
         }
 
+        // --- Aerial Imagery Tiles (Esri World Imagery, Zoom 17) ---
         let aerialLoaded = false;
         function ensureAerialTiles() {
             if (aerialLoaded) return;
             aerialLoaded = true;
             const zoom = 17;
             const n = Math.pow(2, zoom);
-            const lonToTileX = lon => Math.floor(((lon + 180) / 360) * n);
-            const latToTileY = lat => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
-            const tileXToLon = x => (x / n) * 360 - 180;
-            const tileYToLat = y => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
+            const latRad = CENTER_LAT * Math.PI / 180;
+            const cx = Math.floor((CENTER_LON + 180) / 360 * n);
+            const cy = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
 
-            const cx = lonToTileX(ORIGIN_LON);
-            const cy = latToTileY(ORIGIN_LAT);
             const loader = new THREE.TextureLoader();
-            loader.setCrossOrigin('anonymous');
-            const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
-
-            for (let dx = -4; dx <= 4; dx++) {
-                for (let dy = -4; dy <= 4; dy++) {
+            loader.crossOrigin = 'anonymous';
+            const radius = 3;
+            for (let dx = -radius; dx <= radius; dx++) {
+                for (let dy = -radius; dy <= radius; dy++) {
                     const tx = cx + dx, ty = cy + dy;
-                    const pNW = projectCoord(tileXToLon(tx), tileYToLat(ty));
-                    const pSE = projectCoord(tileXToLon(tx + 1), tileYToLat(ty + 1));
-                    const w = Math.abs(pSE.x - pNW.x), h = Math.abs(pSE.z - pNW.z);
+                    const lon1 = tx / n * 360 - 180;
+                    const lon2 = (tx + 1) / n * 360 - 180;
+                    const lat1 = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI;
+                    const lat2 = Math.atan(Math.sinh(Math.PI * (1 - 2 * (ty + 1) / n))) * 180 / Math.PI;
+                    const p1 = projectCoord(lon1, lat1);
+                    const p2 = projectCoord(lon2, lat2);
+                    const w = Math.abs(p2.x - p1.x);
+                    const h = Math.abs(p2.z - p1.z);
+
                     const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
-                    loader.load(url, tex => {
-                        tex.minFilter = THREE.LinearMipmapLinearFilter;
+                    loader.load(url, (tex) => {
+                        tex.minFilter = THREE.LinearFilter;
                         tex.magFilter = THREE.LinearFilter;
-                        tex.anisotropy = maxAniso;
-                        const tileMesh = new THREE.Mesh(
-                            new THREE.PlaneGeometry(w + 0.12, h + 0.12),
-                            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
-                        );
-                        tileMesh.rotation.x = -Math.PI / 2;
-                        tileMesh.position.set((pNW.x + pSE.x) / 2, 0.12, (pNW.z + pSE.z) / 2);
-                        tileMesh.receiveShadow = true;
-                        aerialGroup.add(tileMesh);
+                        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                        const tileGeo = new THREE.PlaneGeometry(w, h);
+                        const tileMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+                        const mesh = new THREE.Mesh(tileGeo, tileMat);
+                        mesh.rotation.x = -Math.PI / 2;
+                        mesh.position.set((p1.x + p2.x) / 2, 0.2, (p1.z + p2.z) / 2);
+                        mesh.receiveShadow = true;
+                        aerialGroup.add(mesh);
                     });
                 }
             }
         }
 
-        // Sun & Shade Probe Raycaster (07:00 - 19:00) -> Orange (100% sun) to Green (0% sun / full shade)
-        const raycaster = new THREE.Raycaster();
-        const mouseNDC = new THREE.Vector2();
-        function runShadeProbe(clientX, clientY) {
-            mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
-            mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
-            raycaster.setFromCamera(mouseNDC, camera);
-            const hits = raycaster.intersectObject(groundMesh);
-            if (hits.length === 0) return;
-
-            const pt = hits[0].point.clone();
-            pt.y = 0.8;
-            let shadedCount = 0;
-            const totalSamples = 25;
-
-            for (let i = 0; i < totalSamples; i++) {
-                const h = 7 + i * 0.5;
-                const { altRad, azRad, altDeg } = calculateSunPosition(currentDate, h);
-                if (altDeg <= 0) { shadedCount++; continue; }
-                const dir = new THREE.Vector3(
-                    Math.cos(altRad) * Math.sin(azRad),
-                    Math.sin(altRad),
-                    -Math.cos(altRad) * Math.cos(azRad)
-                ).normalize();
-                raycaster.set(pt, dir);
-                const occ = raycaster.intersectObjects(buildingsGroup.children, false);
-                if (occ.length > 0) shadedCount++;
-            }
-
-            const pct = Math.round((shadedCount / totalSamples) * 100);
-            const t = pct / 100;
-            // 100% shade = Green (#22c55e), 0% shade (full sun) = Orange (#f97316)
+        // --- Color Scale (Orange = Sun / Low Shade, Green = Full Shade) ---
+        function shadePercentToColor(pct) {
+            const t = Math.max(0, Math.min(1, pct / 100));
             const r = Math.round(249 + (34 - 249) * t);
             const g = Math.round(115 + (197 - 115) * t);
             const b = Math.round(22 + (94 - 22) * t);
-            const colorHex = `rgb(${r},${g},${b})`;
+            return `rgb(${r},${g},${b})`;
+        }
 
-            probeMarker.position.set(pt.x, 2.8, pt.z);
-            probeMarker.material.color.set(colorHex);
-            probeMarker.material.emissive.set(colorHex);
-            probeMarker.visible = true;
+        function resetBuildingHighlights() {
+            buildingMeshes.forEach(m => {
+                if (m.userData && m.userData.origColor !== undefined) {
+                    m.material.color.setHex(m.userData.origColor);
+                }
+            });
+        }
 
-            document.getElementById('probe-result-card').classList.remove('hidden');
-            const pctEl = document.getElementById('probe-percent-text');
-            pctEl.textContent = `${pct}% צל`;
-            pctEl.style.color = colorHex;
+        // --- Point Shade Probe (07:00 - 19:00) ---
+        function runShadeProbe(point) {
+            if (probeMarker) scene.remove(probeMarker);
+            const raycaster = new THREE.Raycaster();
+            let shadedCount = 0;
+            const total = 13;
+            const origin = new THREE.Vector3(point.x, 0.6, point.z);
 
-            const statusEl = document.getElementById('probe-status-text');
-            statusEl.textContent = pct >= 70 ? 'מוצל רוב היום' : pct >= 35 ? 'צל ושמש חלקי' : 'שמש רוב היום';
-            statusEl.style.color = colorHex;
+            for (let hr = 7; hr <= 19; hr++) {
+                const { altRad, aziRad, altDeg } = getSunAngles(hr, currentSeason);
+                if (altDeg <= 0) continue;
+                const dir = new THREE.Vector3(
+                    Math.cos(altRad) * Math.sin(aziRad),
+                    Math.sin(altRad),
+                    -Math.cos(altRad) * Math.cos(aziRad)
+                ).normalize();
+                raycaster.set(origin, dir);
+                const hits = raycaster.intersectObjects(buildingMeshes, false);
+                if (hits.length > 0) shadedCount++;
+            }
 
-            const bar = document.getElementById('probe-bar');
-            bar.style.width = `${pct}%`;
-            bar.style.backgroundColor = colorHex;
+            const pct = Math.round((shadedCount / total) * 100);
+            const col = shadePercentToColor(pct);
+
+            const mGeo = new THREE.SphereGeometry(1.6, 16, 16);
+            const mMat = new THREE.MeshBasicMaterial({ color: col });
+            probeMarker = new THREE.Mesh(mGeo, mMat);
+            probeMarker.position.set(point.x, 2.0, point.z);
+            scene.add(probeMarker);
+
+            document.getElementById('result-card').classList.remove('hidden');
+            document.getElementById('result-title').textContent = 'מדד צל יומי בנקודה';
+            document.getElementById('result-percent').textContent = `${pct}%`;
+            document.getElementById('result-percent').style.color = col;
+            document.getElementById('result-bar').style.width = `${pct}%`;
+            document.getElementById('result-bar').style.background = col;
+            document.getElementById('result-sub').textContent =
+                pct > 65 ? 'אזור מוצל ונעים לרוב שעות היום.' :
+                pct > 35 ? 'איזון טוב בין שמש לצל.' : 'אזור חשוף לשמש רוב היום.';
+        }
+
+        // --- Polygon Shade Analysis ---
+        function pointInPoly(pt, vs) {
+            let inside = false;
+            for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+                const xi = vs[i].x, zi = vs[i].z, xj = vs[j].x, zj = vs[j].z;
+                const intersect = ((zi > pt.z) !== (zj > pt.z)) && (pt.x < (xj - xi) * (pt.z - zi) / (zj - zi + 1e-9) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function redrawPolygonPreview() {
+            while (polygonGroup.children.length > 0) polygonGroup.remove(polygonGroup.children[0]);
+            if (polygonPoints.length === 0) return;
+
+            polygonPoints.forEach(p => {
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.1, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+                );
+                dot.position.set(p.x, 1.0, p.z);
+                polygonGroup.add(dot);
+            });
+            if (polygonPoints.length > 1) {
+                const pts = polygonPoints.map(p => new THREE.Vector3(p.x, 0.9, p.z));
+                if (polygonPoints.length >= 3) pts.push(pts[0].clone());
+                const line = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints(pts),
+                    new THREE.LineBasicMaterial({ color: 0xf59e0b })
+                );
+                polygonGroup.add(line);
+            }
+        }
+
+        function analyzePolygon() {
+            if (polygonPoints.length < 3) return;
+            resetBuildingHighlights();
+            redrawPolygonPreview();
+
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            polygonPoints.forEach(p => {
+                minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+                minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z);
+            });
+
+            const step = Math.max(2.5, Math.max(maxX - minX, maxZ - minZ) / 8);
+            const raycaster = new THREE.Raycaster();
+            const shadingBuildings = new Set();
+            let sumPct = 0, sampleCount = 0;
+
+            for (let x = minX; x <= maxX; x += step) {
+                for (let z = minZ; z <= maxZ; z += step) {
+                    if (!pointInPoly({ x, z }, polygonPoints)) continue;
+                    const origin = new THREE.Vector3(x, 0.6, z);
+                    let shaded = 0;
+                    for (let hr = 7; hr <= 19; hr += 2) {
+                        const { altRad, aziRad, altDeg } = getSunAngles(hr, currentSeason);
+                        if (altDeg <= 0) continue;
+                        const dir = new THREE.Vector3(
+                            Math.cos(altRad) * Math.sin(aziRad),
+                            Math.sin(altRad),
+                            -Math.cos(altRad) * Math.cos(aziRad)
+                        ).normalize();
+                        raycaster.set(origin, dir);
+                        const hits = raycaster.intersectObjects(buildingMeshes, false);
+                        if (hits.length > 0) {
+                            shaded++;
+                            shadingBuildings.add(hits[0].object);
+                        }
+                    }
+                    const pct = Math.round((shaded / 7) * 100);
+                    sumPct += pct;
+                    sampleCount++;
+
+                    const tile = new THREE.Mesh(
+                        new THREE.PlaneGeometry(step * 0.92, step * 0.92),
+                        new THREE.MeshBasicMaterial({ color: shadePercentToColor(pct), transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+                    );
+                    tile.rotation.x = -Math.PI / 2;
+                    tile.position.set(x, 0.55, z);
+                    polygonGroup.add(tile);
+                }
+            }
+
+            shadingBuildings.forEach(m => m.material.color.setHex(0xf59e0b));
+
+            const avgPct = sampleCount ? Math.round(sumPct / sampleCount) : 0;
+            const col = shadePercentToColor(avgPct);
+            document.getElementById('result-card').classList.remove('hidden');
+            document.getElementById('result-title').textContent = 'ניתוח פוליגון צל';
+            document.getElementById('result-percent').textContent = `${avgPct}%`;
+            document.getElementById('result-percent').style.color = col;
+            document.getElementById('result-bar').style.width = `${avgPct}%`;
+            document.getElementById('result-bar').style.background = col;
+            document.getElementById('result-sub').textContent = `זוהו ${shadingBuildings.size} מבנים המצלים על הפוליגון (מודגשים בכתום).`;
+        }
+
+        // --- Controls (Mouse & Touch) ---
+        function getGroundIntersect(clientX, clientY) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            const mouse = new THREE.Vector2(
+                ((clientX - rect.left) / rect.width) * 2 - 1,
+                -((clientY - rect.top) / rect.height) * 2 + 1
+            );
+            const raycaster = new THREE.Raycaster();
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObject(groundMesh);
+            return hits.length > 0 ? hits[0].point : null;
+        }
+
+        function handleCanvasTap(clientX, clientY) {
+            if (isPolygonMode) {
+                const pt = getGroundIntersect(clientX, clientY);
+                if (pt) {
+                    polygonPoints.push({ x: pt.x, z: pt.z });
+                    document.getElementById('poly-count').textContent = polygonPoints.length;
+                    redrawPolygonPreview();
+                }
+                return;
+            }
+            if (isProbeMode) {
+                const pt = getGroundIntersect(clientX, clientY);
+                if (pt) runShadeProbe(pt);
+                return;
+            }
+            // Fullscreen UI toggle on single tap
+            isUIVisible = !isUIVisible;
+            document.querySelectorAll('.ui-element').forEach(el => {
+                el.classList.toggle('ui-hidden', !isUIVisible);
+            });
         }
 
         function setupControls() {
             const dom = renderer.domElement;
-            let dragging = false, button = 0, lastX = 0, lastY = 0;
-            let downX = 0, downY = 0, downTime = 0;
-            let pinchDist = 0, lastTouchAngle = 0, lastMidY = 0;
 
-            dom.addEventListener('contextmenu', e => e.preventDefault());
-            dom.addEventListener('mousedown', e => {
-                if (isProbeMode && e.button === 0) { runShadeProbe(e.clientX, e.clientY); return; }
-                dragging = true; button = e.button;
-                lastX = downX = e.clientX;
-                lastY = downY = e.clientY;
-                downTime = Date.now();
+            dom.addEventListener('mousedown', (e) => {
+                isDragging = true; dragMoved = false; lastX = e.clientX; lastY = e.clientY;
             });
-            window.addEventListener('mouseup', e => {
-                if (dragging && button === 0 && !isProbeMode) {
-                    const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-                    if (dist < 6 && (Date.now() - downTime) < 280) {
-                        toggleFullScreenUI();
-                    }
-                }
-                dragging = false;
-            });
-            window.addEventListener('mousemove', e => {
-                if (!dragging) return;
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
                 const dx = e.clientX - lastX, dy = e.clientY - lastY;
-                lastX = e.clientX; lastY = e.clientY;
-                if (button === 2 || e.ctrlKey || isOrbitMode) {
-                    desiredSpherical.theta -= dx * 0.006;
-                    desiredSpherical.phi = Math.max(0.08, Math.min(Math.PI * 0.48, desiredSpherical.phi - dy * 0.006));
+                if (Math.hypot(dx, dy) > 3) dragMoved = true;
+                if (e.buttons === 2 || e.shiftKey) {
+                    camTheta -= dx * 0.006;
+                    camPhi = Math.max(0.25, Math.min(1.42, camPhi - dy * 0.005));
                 } else {
-                    const panSpeed = desiredSpherical.radius * 0.0014;
-                    const forward = new THREE.Vector3(-Math.sin(spherical.theta), 0, -Math.cos(spherical.theta));
-                    const right = new THREE.Vector3(Math.cos(spherical.theta), 0, -Math.sin(spherical.theta));
-                    desiredTarget.addScaledVector(right, -dx * panSpeed);
-                    desiredTarget.addScaledVector(forward, dy * panSpeed);
+                    const panSpeed = camRadius * 0.0018;
+                    target.x -= (dx * Math.cos(camTheta) - dy * Math.sin(camTheta)) * panSpeed;
+                    target.z += (dx * Math.sin(camTheta) + dy * Math.cos(camTheta)) * panSpeed;
                 }
+                lastX = e.clientX; lastY = e.clientY;
+                updateCamera();
             });
-            dom.addEventListener('wheel', e => {
-                desiredSpherical.radius = Math.max(40, Math.min(900, desiredSpherical.radius + e.deltaY * 0.25));
-            }, { passive: true });
+            window.addEventListener('mouseup', (e) => {
+                if (isDragging && !dragMoved && e.target === dom) handleCanvasTap(e.clientX, e.clientY);
+                isDragging = false;
+            });
+            dom.addEventListener('contextmenu', e => e.preventDefault());
 
-            dom.addEventListener('touchstart', e => {
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(40, Math.min(620, camRadius + e.deltaY * 0.25));
+                updateCamera();
+            }, { passive: false });
+
+            // Touch Controls (1 finger pan/orbit, 2 fingers pinch + rotate + pitch)
+            dom.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 1) {
-                    if (isProbeMode) { runShadeProbe(e.touches[0].clientX, e.touches[0].clientY); return; }
-                    dragging = true;
-                    lastX = downX = e.touches[0].clientX;
-                    lastY = downY = e.touches[0].clientY;
-                    downTime = Date.now();
+                    isDragging = true; dragMoved = false;
+                    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
                 } else if (e.touches.length === 2) {
-                    dragging = false;
-                    const dx = e.touches[1].clientX - e.touches[0].clientX;
-                    const dy = e.touches[1].clientY - e.touches[0].clientY;
-                    pinchDist = Math.hypot(dx, dy);
-                    lastTouchAngle = Math.atan2(dy, dx);
-                    lastMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                    isDragging = false;
+                    const t1 = e.touches[0], t2 = e.touches[1];
+                    lastTouchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+                    lastTouchAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
+                    lastTouchMidY = (t1.clientY + t2.clientY) / 2;
                 }
             }, { passive: false });
 
-            dom.addEventListener('touchmove', e => {
-                if (e.touches.length === 1 && dragging) {
-                    e.preventDefault();
+            dom.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
                     const dx = e.touches[0].clientX - lastX;
                     const dy = e.touches[0].clientY - lastY;
-                    lastX = e.touches[0].clientX;
-                    lastY = e.touches[0].clientY;
-
+                    if (Math.hypot(dx, dy) > 4) dragMoved = true;
                     if (isOrbitMode) {
-                        desiredSpherical.theta -= dx * 0.008;
-                        desiredSpherical.phi = Math.max(0.08, Math.min(Math.PI * 0.48, desiredSpherical.phi - dy * 0.008));
+                        camTheta -= dx * 0.008;
+                        camPhi = Math.max(0.25, Math.min(1.42, camPhi - dy * 0.006));
                     } else {
-                        const panSpeed = desiredSpherical.radius * 0.0018;
-                        const forward = new THREE.Vector3(-Math.sin(spherical.theta), 0, -Math.cos(spherical.theta));
-                        const right = new THREE.Vector3(Math.cos(spherical.theta), 0, -Math.sin(spherical.theta));
-                        desiredTarget.addScaledVector(right, -dx * panSpeed);
-                        desiredTarget.addScaledVector(forward, dy * panSpeed);
+                        const panSpeed = camRadius * 0.002;
+                        target.x -= (dx * Math.cos(camTheta) - dy * Math.sin(camTheta)) * panSpeed;
+                        target.z += (dx * Math.sin(camTheta) + dy * Math.cos(camTheta)) * panSpeed;
                     }
+                    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+                    updateCamera();
                 } else if (e.touches.length === 2) {
-                    e.preventDefault();
-                    const dx = e.touches[1].clientX - e.touches[0].clientX;
-                    const dy = e.touches[1].clientY - e.touches[0].clientY;
-                    const d = Math.hypot(dx, dy);
-                    const angle = Math.atan2(dy, dx);
-                    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                    const t1 = e.touches[0], t2 = e.touches[1];
+                    const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+                    const angle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX);
+                    const midY = (t1.clientY + t2.clientY) / 2;
 
-                    desiredSpherical.radius = Math.max(40, Math.min(900, desiredSpherical.radius - (d - pinchDist) * 1.1));
-                    let dAngle = angle - lastTouchAngle;
-                    if (dAngle > Math.PI) dAngle -= 2 * Math.PI;
-                    if (dAngle < -Math.PI) dAngle += 2 * Math.PI;
-                    desiredSpherical.theta += dAngle;
-                    const dMidY = midY - lastMidY;
-                    desiredSpherical.phi = Math.max(0.08, Math.min(Math.PI * 0.48, desiredSpherical.phi - dMidY * 0.006));
+                    camRadius = Math.max(40, Math.min(620, camRadius * (lastTouchDist / (dist || 1))));
+                    camTheta -= (angle - lastTouchAngle);
+                    camPhi = Math.max(0.25, Math.min(1.42, camPhi - (midY - lastTouchMidY) * 0.005));
 
-                    pinchDist = d;
+                    lastTouchDist = dist;
                     lastTouchAngle = angle;
-                    lastMidY = midY;
+                    lastTouchMidY = midY;
+                    updateCamera();
                 }
             }, { passive: false });
 
-            dom.addEventListener('touchend', e => {
-                if (dragging && e.changedTouches.length === 1 && !isProbeMode) {
-                    const t = e.changedTouches[0];
-                    const dist = Math.hypot(t.clientX - downX, t.clientY - downY);
-                    if (dist < 8 && (Date.now() - downTime) < 280) {
-                        toggleFullScreenUI();
-                    }
+            dom.addEventListener('touchend', (e) => {
+                if (isDragging && !dragMoved && e.changedTouches.length === 1) {
+                    handleCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
                 }
-                dragging = false;
+                isDragging = false;
             });
         }
 
         function setupUIEvents() {
-            const btnToggleControls = document.getElementById('btn-toggle-controls');
-            const leftControlsList = document.getElementById('left-controls-list');
-            const toggleControlsIcon = document.getElementById('toggle-controls-icon');
-            const toggleControlsLabel = document.getElementById('toggle-controls-label');
-            let controlsOpen = true;
-            btnToggleControls.addEventListener('click', () => {
-                controlsOpen = !controlsOpen;
-                leftControlsList.classList.toggle('hidden', !controlsOpen);
-                toggleControlsIcon.style.transform = controlsOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-                if (toggleControlsLabel) {
-                    toggleControlsLabel.textContent = controlsOpen ? 'הסתר כלים' : 'הצג כלים';
-                }
+            // Toolbar collapse
+            const leftControls = document.getElementById('left-controls');
+            const chevron = document.getElementById('toolbar-chevron');
+            document.getElementById('btn-toggle-toolbar').addEventListener('click', () => {
+                const hidden = leftControls.classList.toggle('hidden');
+                chevron.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
             });
 
-            const btn2d = document.getElementById('btn-2d');
-            const btn3d = document.getElementById('btn-3d');
-            btn2d.addEventListener('click', () => {
-                is3D = false; desiredSpherical.phi = 0.04;
-                btn2d.className = 'px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-900 text-white shadow min-w-[44px]';
-                btn3d.className = 'px-3 py-1.5 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900 min-w-[44px]';
+            // 3D / 2D
+            document.getElementById('btn-3d').addEventListener('click', () => {
+                is3D = true;
+                document.getElementById('btn-3d').className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-all min-h-[36px]';
+                document.getElementById('btn-2d').className = 'px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-white/70 transition-all min-h-[36px]';
+                updateCamera();
             });
-            btn3d.addEventListener('click', () => {
-                is3D = true; desiredSpherical.phi = Math.PI * 0.30;
-                btn3d.className = 'px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-slate-900 text-white shadow min-w-[44px]';
-                btn2d.className = 'px-3 py-1.5 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900 min-w-[44px]';
+            document.getElementById('btn-2d').addEventListener('click', () => {
+                is3D = false;
+                document.getElementById('btn-2d').className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-all min-h-[36px]';
+                document.getElementById('btn-3d').className = 'px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:bg-white/70 transition-all min-h-[36px]';
+                updateCamera();
             });
 
+            // Shadow toggle
             document.getElementById('btn-shadow').addEventListener('click', () => {
                 shadowsEnabled = !shadowsEnabled;
-                document.getElementById('shadow-label').textContent = shadowsEnabled ? 'צל פעיל' : 'ללא צל';
-                document.getElementById('cube-cast-shadow').style.opacity = shadowsEnabled ? '1' : '0';
-                document.getElementById('cube-right-face').setAttribute('fill', shadowsEnabled ? '#64748b' : '#f1f5f9');
+                document.getElementById('shadow-dot').className = shadowsEnabled ? 'w-2.5 h-2.5 rounded-full bg-emerald-500' : 'w-2.5 h-2.5 rounded-full bg-slate-400';
                 updateSunPosition();
             });
 
+            // North reset
             document.getElementById('btn-north').addEventListener('click', () => {
-                desiredSpherical.theta = 0;
+                camTheta = 0;
+                updateCamera();
             });
 
-            document.getElementById('btn-aerial').addEventListener('click', () => {
-                isAerial = !isAerial;
+            // Mobile Orbit Mode
+            const btnOrbit = document.getElementById('btn-orbit-mode');
+            btnOrbit.addEventListener('click', () => {
+                isOrbitMode = !isOrbitMode;
+                btnOrbit.classList.toggle('bg-amber-100', isOrbitMode);
+                btnOrbit.classList.toggle('text-amber-800', isOrbitMode);
+            });
+
+            // Map Layers Menu
+            const btnAerial = document.getElementById('btn-aerial');
+            const layersMenu = document.getElementById('layers-menu');
+            const layersIcon = document.getElementById('layers-icon');
+            const aerialLabel = document.getElementById('aerial-label');
+
+            function setMapLayer(layer) {
+                currentMapLayer = layer;
+                isAerial = (layer === 'aerial');
                 if (isAerial) ensureAerialTiles();
-                aerialGroup.visible = isAerial;
-                mapDataGroup.visible = !isAerial;
-                const layersIcon = document.getElementById('layers-icon');
-                if (layersIcon) layersIcon.classList.toggle('text-amber-600', isAerial);
-                const aerialLabel = document.getElementById('aerial-label');
-                if (aerialLabel) aerialLabel.textContent = isAerial ? 'מפה רגילה' : 'תצלום אוויר';
+
+                aerialGroup.visible = (layer === 'aerial');
+                mapDataGroup.visible = (layer !== 'aerial');
+                openSpacesGroup.visible = (layer === 'open-spaces');
+
+                buildingsGroup.children.forEach(m => {
+                    if (m.material) {
+                        m.material.transparent = (layer === 'open-spaces');
+                        m.material.opacity = (layer === 'open-spaces') ? 0.30 : 1.0;
+                    }
+                });
+
+                layersIcon.classList.toggle('text-amber-600', layer === 'aerial');
+                layersIcon.classList.toggle('text-emerald-600', layer === 'open-spaces');
+                aerialLabel.textContent = layer === 'aerial' ? 'תצלום אוויר' : layer === 'open-spaces' ? 'שטחים פתוחים' : 'שכבות מפה';
+
+                document.querySelectorAll('.layer-option-btn').forEach(b => {
+                    const active = b.getAttribute('data-layer') === layer;
+                    b.className = 'layer-option-btn px-3 py-2 rounded-xl text-xs font-bold text-right transition-colors ' +
+                        (active ? (layer === 'open-spaces' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') : 'text-slate-700 hover:bg-white');
+                });
+                layersMenu.classList.add('hidden');
+            }
+
+            btnAerial.addEventListener('click', (e) => {
+                e.stopPropagation();
+                layersMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.layer-option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setMapLayer(btn.getAttribute('data-layer'));
+                });
             });
 
+            // Shade Probe Mode
             const btnProbe = document.getElementById('btn-shade-probe');
             btnProbe.addEventListener('click', () => {
                 isProbeMode = !isProbeMode;
+                if (isProbeMode) isPolygonMode = false;
                 btnProbe.classList.toggle('ring-2', isProbeMode);
                 btnProbe.classList.toggle('ring-amber-500', isProbeMode);
-                renderer.domElement.style.cursor = isProbeMode ? 'crosshair' : 'default';
-            });
-            document.getElementById('btn-close-probe').addEventListener('click', () => {
-                document.getElementById('probe-result-card').classList.add('hidden');
-                probeMarker.visible = false;
+                document.getElementById('polygon-bar').classList.add('hidden');
             });
 
-            const btnOrbit = document.getElementById('btn-orbit-mode');
-            if (btnOrbit) {
-                btnOrbit.addEventListener('click', () => {
-                    isOrbitMode = !isOrbitMode;
-                    btnOrbit.classList.toggle('ring-2', isOrbitMode);
-                    btnOrbit.classList.toggle('ring-amber-500', isOrbitMode);
-                });
-            }
-
-            const legendPanel = document.getElementById('legend-panel');
-            const btnOpenLegend = document.getElementById('btn-open-legend');
-            document.getElementById('btn-close-legend').addEventListener('click', () => {
-                legendPanel.classList.add('hidden');
-                btnOpenLegend.classList.remove('hidden');
+            // Polygon Tool
+            const btnPoly = document.getElementById('btn-polygon');
+            const polyBar = document.getElementById('polygon-bar');
+            btnPoly.addEventListener('click', () => {
+                isPolygonMode = !isPolygonMode;
+                if (isPolygonMode) {
+                    isProbeMode = false;
+                    btnProbe.classList.remove('ring-2', 'ring-amber-500');
+                    polygonPoints = [];
+                    document.getElementById('poly-count').textContent = '0';
+                    redrawPolygonPreview();
+                    resetBuildingHighlights();
+                }
+                polyBar.classList.toggle('hidden', !isPolygonMode);
             });
-            btnOpenLegend.addEventListener('click', () => {
-                legendPanel.classList.remove('hidden');
-                btnOpenLegend.classList.add('hidden');
-            });
-            document.getElementById('btn-reload-gis').addEventListener('click', () => loadTelAvivGISBuildings(true));
-
-            const timeSlider = document.getElementById('time-slider');
-            const datePicker = document.getElementById('date-picker');
-            timeSlider.addEventListener('input', () => {
-                currentHour = parseFloat(timeSlider.value);
-                updateSunPosition();
-            });
-            datePicker.addEventListener('change', () => {
-                if (datePicker.value) {
-                    currentDate = new Date(datePicker.value + 'T12:00:00');
-                    updateSunPosition();
+            document.getElementById('btn-poly-finish').addEventListener('click', () => {
+                if (polygonPoints.length >= 3) {
+                    isPolygonMode = false;
+                    polyBar.classList.add('hidden');
+                    analyzePolygon();
                 }
             });
-
-            document.querySelectorAll('.season-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const d = btn.getAttribute('data-date');
-                    datePicker.value = d;
-                    currentDate = new Date(d + 'T12:00:00');
-                    updateSunPosition();
-                });
+            document.getElementById('btn-poly-cancel').addEventListener('click', () => {
+                isPolygonMode = false;
+                polygonPoints = [];
+                redrawPolygonPreview();
+                resetBuildingHighlights();
+                polyBar.classList.add('hidden');
             });
 
-            document.querySelectorAll('.hour-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentHour = parseFloat(btn.getAttribute('data-hour'));
-                    timeSlider.value = currentHour;
-                    updateSunPosition();
-                });
+            // Result card close
+            document.getElementById('result-close').addEventListener('click', () => {
+                document.getElementById('result-card').classList.add('hidden');
+                resetBuildingHighlights();
             });
 
-            document.getElementById('btn-now').addEventListener('click', () => {
-                const now = new Date();
-                currentDate = now;
-                currentHour = now.getHours() + now.getMinutes() / 60;
-                datePicker.value = now.toISOString().split('T')[0];
-                timeSlider.value = currentHour;
+            // Legend open/close
+            const legendPanel = document.getElementById('legend-panel');
+            const legendOpenBtn = document.getElementById('legend-open-btn');
+            if (window.innerWidth >= 640) {
+                legendPanel.classList.remove('hidden');
+                legendOpenBtn.classList.add('hidden');
+            }
+            document.getElementById('legend-close').addEventListener('click', () => {
+                legendPanel.classList.add('hidden');
+                legendOpenBtn.classList.remove('hidden');
+            });
+            legendOpenBtn.addEventListener('click', () => {
+                legendPanel.classList.remove('hidden');
+                legendOpenBtn.classList.add('hidden');
+            });
+
+            // Timeline & Play
+            const slider = document.getElementById('time-slider');
+            slider.addEventListener('input', () => {
+                currentHour = parseFloat(slider.value);
                 updateSunPosition();
             });
 
@@ -1132,74 +1272,93 @@
             btnPlay.addEventListener('click', () => {
                 isPlaying = !isPlaying;
                 playIcon.innerHTML = isPlaying
-                    ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
-                    : '<polygon points="6,4 20,12 6,20"></polygon>';
+                    ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+                    : '<polygon points="8,5 19,12 8,19"/>';
             });
 
-            // Address Search
-            const searchForm = document.getElementById('search-form');
-            const searchInput = document.getElementById('search-input');
-            const searchStatus = document.getElementById('search-status');
-            searchForm.addEventListener('submit', async e => {
+            document.querySelectorAll('.season-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentSeason = btn.getAttribute('data-season');
+                    document.getElementById('date-label').textContent = SEASONS[currentSeason].date;
+                    document.querySelectorAll('.season-btn').forEach(b => {
+                        const active = b.getAttribute('data-season') === currentSeason;
+                        b.className = active
+                            ? 'season-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 transition-all'
+                            : 'season-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 hover:bg-white transition-all';
+                    });
+                    updateSunPosition();
+                });
+            });
+
+            document.querySelectorAll('.quick-time-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-hour');
+                    if (val === 'now') {
+                        const now = new Date();
+                        currentHour = now.getHours() + now.getMinutes() / 60;
+                    } else {
+                        currentHour = parseFloat(val);
+                    }
+                    slider.value = currentHour;
+                    updateSunPosition();
+                });
+            });
+
+            // Address Search (Nominatim)
+            document.getElementById('search-form').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                const q = searchInput.value.trim();
+                const q = document.getElementById('search-input').value.trim();
+                const status = document.getElementById('search-status');
                 if (!q) return;
-                searchStatus.classList.remove('hidden');
-                searchStatus.textContent = 'מחפש כתובת...';
+                status.classList.remove('hidden');
+                status.textContent = 'מחפש...';
+                status.className = 'mt-1.5 text-[11px] font-medium px-1 text-slate-600';
                 try {
-                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ', Tel Aviv, Israel')}`);
+                    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ' תל אביב')}`;
+                    const res = await fetch(url);
                     const data = await res.json();
                     if (data && data.length > 0) {
-                        const p = projectCoord(parseFloat(data[0].lon), parseFloat(data[0].lat));
-                        desiredTarget.set(p.x, 0, p.z);
-                        desiredSpherical.radius = 120;
-                        searchMarker.position.set(p.x, 20, p.z);
-                        searchMarker.visible = true;
-                        searchStatus.textContent = data[0].display_name.split(',').slice(0, 2).join(', ');
+                        const lat = parseFloat(data[0].lat);
+                        const lon = parseFloat(data[0].lon);
+                        const p = projectCoord(lon, lat);
+                        target.set(p.x, 0, p.z);
+                        camRadius = 110;
+                        updateCamera();
+
+                        if (searchMarker) scene.remove(searchMarker);
+                        searchMarker = new THREE.Mesh(
+                            new THREE.ConeGeometry(2.2, 7, 12),
+                            new THREE.MeshBasicMaterial({ color: 0xf97316 })
+                        );
+                        searchMarker.rotation.x = Math.PI;
+                        searchMarker.position.set(p.x, 8, p.z);
+                        scene.add(searchMarker);
+
+                        status.textContent = data[0].display_name.split(',').slice(0, 2).join(', ');
+                        status.className = 'mt-1.5 text-[11px] font-bold px-1 text-emerald-700';
                     } else {
-                        searchStatus.textContent = 'לא נמצאה כתובת';
+                        status.textContent = 'לא נמצאה כתובת מתאימה';
+                        status.className = 'mt-1.5 text-[11px] font-bold px-1 text-red-600';
                     }
                 } catch (err) {
-                    searchStatus.textContent = 'שגיאה בחיפוש';
+                    status.textContent = 'שגיאה בחיפוש כתובת';
+                    status.className = 'mt-1.5 text-[11px] font-bold px-1 text-red-600';
                 }
             });
         }
 
         function animate() {
             requestAnimationFrame(animate);
-
             if (isPlaying) {
                 currentHour += 0.04;
                 if (currentHour >= 24) currentHour = 0;
                 document.getElementById('time-slider').value = currentHour;
                 updateSunPosition();
             }
-
-            spherical.radius += (desiredSpherical.radius - spherical.radius) * 0.1;
-            spherical.theta += (desiredSpherical.theta - spherical.theta) * 0.1;
-            spherical.phi += (desiredSpherical.phi - spherical.phi) * 0.1;
-            target.lerp(desiredTarget, 0.1);
-
-            camera.position.set(
-                target.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta),
-                target.y + spherical.radius * Math.cos(spherical.phi),
-                target.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta)
-            );
-            camera.lookAt(target);
-
-            const northSvg = document.getElementById('north-arrow-svg');
-            if (northSvg) {
-                northSvg.style.transform = `rotate(${(-spherical.theta * 180) / Math.PI}deg)`;
-            }
-
-            updateLandmarksPosition();
             renderer.render(scene, camera);
         }
 
-        window.onload = function () {
-            initScene();
-            animate();
-        };
+        window.onload = initScene;
     </script>
 </body>
 </html>
